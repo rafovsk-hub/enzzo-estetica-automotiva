@@ -792,6 +792,61 @@ body.fx-off .hero-slide.on img{animation:none}
 .slide-thumb{width:5.2rem;height:3.2rem;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex:none;background:#0a1428}
 .slide-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-left:auto}
 .badge-demo{font-size:.65rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#ffb020;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.4);padding:.15rem .45rem;border-radius:99px}
+
+/* ===== Mobile do cliente: hero curto, foto visível, tudo proporcional ===== */
+@media(max-width:640px){
+  #screen-public{overflow-x:hidden}
+  #screen-public .hero{margin-top:0}
+  #screen-public .hero-slide img{object-position:center 32%;transform:scale(1.02)}
+  #screen-public .hero-slide.on img{animation:kenburns-mobile 5.2s ease-out forwards}
+  @keyframes kenburns-mobile{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-.6%)}}
+  #screen-public .hero-shade{background:linear-gradient(to top,#02050d 2%,rgba(2,5,13,.62) 46%,rgba(2,5,13,.08) 78%),linear-gradient(115deg,rgba(46,123,255,.20),transparent 46%)}
+  #screen-public .hero-in{padding:4.6rem .85rem .8rem}
+  #screen-public .kicker{padding:.26rem .55rem;font-size:.68rem;gap:.35rem}
+  #screen-public .hero h1{font-size:clamp(1.38rem,6.4vw,1.65rem);line-height:1.08;margin-top:.45rem;max-width:19rem}
+  #screen-public .hero p.lead{font-size:.82rem;line-height:1.4;margin-top:.45rem;max-width:20rem}
+  #screen-public .hero-actions{gap:.45rem;margin-top:.75rem;flex-wrap:nowrap}
+  #screen-public .hero-actions .btn{flex:1 1 0;min-width:0;min-height:44px;padding:.5rem .45rem;font-size:.82rem;white-space:nowrap}
+  #screen-public .hero-stats{gap:.4rem;margin-top:.7rem;flex-wrap:nowrap}
+  #screen-public .hero-stat{flex:1 1 0;min-width:0;padding:.38rem .3rem}
+  #screen-public .hero-stat b{font-size:.98rem}
+  #screen-public .hero-stat b .pre{font-size:.7rem}
+  #screen-public .hero-stat>span{font-size:.54rem;letter-spacing:.06em;margin-top:.12rem}
+  #screen-public .hero-dots{right:.7rem;bottom:.55rem;gap:.3rem}
+  #screen-public .hero-dots button{width:1.05rem;height:.24rem}
+  #screen-public .hero-dots button.on{width:1.5rem}
+  #screen-public .marquee{min-height:2rem;margin-top:.6rem}
+  #screen-public .marquee-track span{padding:.42rem .8rem;font-size:.66rem;letter-spacing:.07em}
+  #screen-public .section{margin-top:1.35rem}
+  #screen-public .sec-head{margin-bottom:.6rem}
+  #screen-public .sec-head h2{font-size:1.18rem}
+  #screen-public .sec-head .sub{font-size:.8rem}
+  #screen-public .pkg-grid{gap:.6rem}
+  #screen-public .pkg img{height:6.4rem}
+  #screen-public .pkg-body{padding:.7rem .75rem}
+  #screen-public .pkg h3{font-size:.98rem}
+  #screen-public .pkg p.desc{font-size:.8rem;line-height:1.35}
+  #screen-public .price{font-size:1.18rem}
+  #screen-public .pkg .dur{font-size:.68rem;padding:.16rem .45rem}
+  #screen-public .diff{padding:.75rem}
+  #screen-public .diff .ico{width:36px;height:36px}
+  #screen-public .diff h3{font-size:.94rem;margin-top:.5rem}
+  #screen-public .diff p{font-size:.8rem}
+  #screen-public .card{padding:.85rem}
+  #screen-public .field{min-height:44px;padding:.5rem .65rem}
+  #screen-public .lbl{font-size:.78rem}
+  #screen-public .pub-cta{margin-top:1.6rem;padding:.95rem .8rem}
+  #screen-public .pub-cta h2{font-size:1.2rem}
+  #screen-public .pub-cta p{font-size:.83rem}
+  #screen-public .pub-cta .btn{flex:1 1 0;min-height:44px;padding:.5rem .45rem;font-size:.82rem}
+  #screen-public .skeleton{height:11rem}
+}
+@media(max-width:400px){
+  #screen-public .hero-in{padding-top:4.1rem}
+  #screen-public .hero h1{font-size:1.32rem}
+  #screen-public .hero-actions .btn{font-size:.76rem;padding:.5rem .3rem}
+  #screen-public .hero-stat b{font-size:.9rem}
+}
 </style>
 </head>
 <body>
