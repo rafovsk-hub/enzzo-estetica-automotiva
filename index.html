@@ -538,9 +538,11 @@ input[type="file"].field{padding:.55rem .75rem}
 .hero-stats{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.15rem}
 .hero-stat{border:1px solid rgba(125,211,252,.35);background:rgba(6,15,36,.58);backdrop-filter:blur(8px);
   border-radius:var(--radius);padding:.5rem .8rem;min-width:7.2rem}
-.hero-stat b{display:block;font-size:1.28rem;line-height:1;color:#fff}
-.hero-stat b .pre{color:var(--azure);font-size:.85rem;vertical-align:top;margin-right:.12rem}
-.hero-stat span{display:block;margin-top:.22rem;font-size:.64rem;font-weight:900;letter-spacing:.09em;
+.hero-stat{text-align:center}
+.hero-stat b{display:block;font-size:1.28rem;line-height:1.1;color:#fff;white-space:nowrap;text-align:center}
+.hero-stat b span{display:inline;font-size:inherit;font-weight:inherit;letter-spacing:normal;text-transform:none;color:inherit;margin:0}
+.hero-stat b .pre{color:var(--azure);font-size:.85rem;vertical-align:baseline;margin-right:.18rem;white-space:nowrap}
+.hero-stat>span{display:block;text-align:center;margin-top:.22rem;font-size:.64rem;font-weight:900;letter-spacing:.09em;
   text-transform:uppercase;color:var(--dim)}
 .hero .btn,.pub-cta .btn{position:relative;overflow:hidden;transition:transform .18s,box-shadow .25s,background .2s}
 .hero .btn:hover,.pub-cta .btn:hover{transform:translateY(-2px)}
@@ -555,10 +557,9 @@ input[type="file"].field{padding:.55rem .75rem}
 @keyframes rise-in{to{opacity:1;transform:none}}
 
 /* Faixa de benefícios */
-.marquee{margin-top:.85rem;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);
+.marquee{display:block;position:relative;z-index:2;min-height:2.6rem;margin-top:.85rem;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);
   background:linear-gradient(90deg,rgba(46,123,255,.16),rgba(6,15,36,.9) 30%,rgba(6,15,36,.9) 70%,rgba(37,201,100,.14));
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+}
 .marquee-track{display:flex;width:max-content;animation:marquee-move 26s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
 .marquee-track span{display:inline-flex;align-items:center;gap:.55rem;padding:.62rem 1.15rem;white-space:nowrap;
@@ -766,6 +767,15 @@ var FALLBACK_PACKAGES = [
   { id:"fb5", name:"Interior e Exterior + Cera + Silicone de Plásticos", description:"O pacote mais completo: lavagem total, cera na pintura e silicone revitalizador nos plásticos.", price:65, duration:150, active:true, img:IMGS[2] },
   { id:"fb6", name:"MOTO — Serviço Completo", description:"Lavagem completa da moto: carenagem, rodas, partes aparentes do motor e secagem com acabamento.", price:40, duration:60, active:true, img:IMGS[3] }
 ];
+function pkgImg(name){
+  var n=String(name||"").toLowerCase();
+  if(n.indexOf("moto")!==-1) return IMGS[3];
+  if(n.indexOf("silicone")!==-1) return IMGS[2];
+  if(n.indexOf("cera")!==-1) return IMGS[1];
+  if(n.indexOf("interior")!==-1&&n.indexOf("exterior")!==-1) return IMGS[2];
+  if(n.indexOf("interior")!==-1) return IMGS[0];
+  return IMGS[1];
+}
 function isAdmin(){ return !!(state.profile && state.profile.role==="admin"); }
 function isStaff(){ return !!(state.profile && (state.profile.role==="admin"||state.profile.role==="funcionario")); }
 function permsOf(obj){ var p=obj&&obj.permissions; return (p&&typeof p==="object")?p:{}; }
@@ -881,7 +891,7 @@ function fetchProfile(){
 function mapPkg(r,i){
   return { id:r.id, name:r.name, description:r.description||"", price:Number(r.price)||0,
     duration:r.duration_minutes||60, active:!!r.active,
-    img:r.image_url||IMGS[(r.sort_order?r.sort_order-1:i)%IMGS.length]||IMGS[0] };
+    img:r.image_url||pkgImg(r.name) };
 }
 function mapBooking(r){
   return { id:r.id, packageId:r.package_id, customer:r.customer_name, whats:r.whatsapp||"",
