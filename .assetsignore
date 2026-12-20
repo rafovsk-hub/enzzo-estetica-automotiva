@@ -1,0 +1,7 @@
+node_modules
+.github
+.git
+wrangler.toml
+README.md
+supabase-schema.sql
+*.paths
