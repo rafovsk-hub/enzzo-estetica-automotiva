@@ -563,6 +563,13 @@ var ADMIN_TABS = [
 var BOTTOM_TABS = ["inicio","lavagens","pacotes","financeiro"];
 var MORE_TABS = ["relatorios","pagamentos","ajustes"];
 var moreOpen = false;
+/* Áreas controláveis por permissão (Início é sempre liberado) */
+var PERM_AREAS = [
+  { id:"lavagens", label:"Lavagens" }, { id:"pacotes", label:"Pacotes" },
+  { id:"financeiro", label:"Financeiro" }, { id:"relatorios", label:"Relatórios" },
+  { id:"pagamentos", label:"Pagamentos" }, { id:"ajustes", label:"Ajustes" }
+];
+var editingPermsId = null;
 
 
 /* ============ Supabase (REST + Auth via fetch) ============ */
@@ -578,6 +585,60 @@ var FALLBACK_PACKAGES = [
 ];
 function isAdmin(){ return !!(state.profile && state.profile.role==="admin"); }
 function isStaff(){ return !!(state.profile && (state.profile.role==="admin"||state.profile.role==="funcionario")); }
+function permsOf(obj){ var p=obj&&obj.permissions; return (p&&typeof p==="object")?p:{}; }
+function hasAreaPerm(tabId,roleKey,permissions){
+  if(tabId==="inicio") return true;
+  if(roleKey==="admin") return true;
+  var perms=permissions||{};
+  var hasKeys=PERM_AREAS.some(function(a){ return a.id in perms; });
+  if(hasKeys && tabId in perms) return !!perms[tabId];
+  /* Sem permissões definidas (ou área não definida): padrão atual */
+  return tabId!=="pagamentos" && tabId!=="ajustes";
+}
+function canSeeTab(tabId){
+  if(!state.profile) return tabId==="inicio";
+  return hasAreaPerm(tabId,state.profile.role,permsOf(state.profile));
+}
+function permSummary(u){
+  if(u.roleKey==="admin") return "Permissões: todas as áreas";
+  var perms=permsOf(u);
+  var hasKeys=PERM_AREAS.some(function(a){ return a.id in perms; });
+  if(!hasKeys) return "Permissões: padrão (tudo, menos Pagamentos e Ajustes)";
+  var allowed=PERM_AREAS.filter(function(a){ return hasAreaPerm(a.id,u.roleKey,perms); })
+    .map(function(a){ return a.label; });
+  return "Permissões: Início"+(allowed.length?", "+allowed.join(", "):" (só o Início)");
+}
+function permCheckboxes(prefix,roleKey,permissions){
+  return '<div class="check-grid">'+PERM_AREAS.map(function(a){
+    var on=hasAreaPerm(a.id,roleKey,permissions);
+    return '<label class="check-box"><input type="checkbox" id="'+prefix+'-'+a.id+'" '+(on?"checked":"")+' style="accent-color:#2e7bff" /> '+a.label+'</label>';
+  }).join("")+'</div>';
+}
+function readPerms(prefix){
+  var out={};
+  PERM_AREAS.forEach(function(a){
+    var el=document.getElementById(prefix+"-"+a.id);
+    out[a.id]=!!(el&&el.checked);
+  });
+  return out;
+}
+/* PATCH em profiles; se a coluna permissions ainda não existir (migração
+   não rodada), repete sem ela e sinaliza para avisar o administrador. */
+function patchProfile(id,body){
+  return sbFetch("/rest/v1/profiles?id=eq."+id,{method:"PATCH",prefer:"return=minimal",body:body})
+    .then(function(){ return {migrationMissing:false}; })
+    .catch(function(err){
+      var m=String((err&&err.message)||"");
+      if(body.permissions && /permissions|PGRST204|schema cache/i.test(m)){
+        var rest={}; Object.keys(body).forEach(function(k){ if(k!=="permissions") rest[k]=body[k]; });
+        if(!Object.keys(rest).length) return {migrationMissing:true};
+        return sbFetch("/rest/v1/profiles?id=eq."+id,{method:"PATCH",prefer:"return=minimal",body:rest})
+          .then(function(){ return {migrationMissing:true}; });
+      }
+      throw err;
+    });
+}
+var MIGRATION_WARN="Usuário salvo, mas as permissões não: falta rodar a migração no Supabase (SQL Editor): alter table public.profiles add column if not exists permissions jsonb not null default '{}'::jsonb;";
 function sbErrorMsg(err){
   var m = String((err&&err.message)||err||"");
   if(/PGRST205|42P01|Could not find the table|relation .* does not exist/i.test(m))
@@ -593,7 +654,7 @@ function sbErrorMsg(err){
 function sbFetch(path,opts){
   opts=opts||{};
   var headers={ "apikey":SUPABASE_KEY, "Content-Type":"application/json" };
-  if(state.session&&state.session.access_token) headers["Authorization"]="Bearer "+state.session.access_token;
+  if(!opts.anon&&state.session&&state.session.access_token) headers["Authorization"]="Bearer "+state.session.access_token;
   if(opts.prefer) headers["Prefer"]=opts.prefer;
   return fetch(SUPABASE_URL+path,{ method:opts.method||"GET", headers:headers,
     body:opts.body?JSON.stringify(opts.body):undefined }).then(function(r){
@@ -701,7 +762,8 @@ function loadAdminData(){
     state.users=(res[5]||[]).map(function(u){
       return { id:u.id, name:u.nome||u.email, username:u.email, email:u.email,
         role:u.role==="admin"?"Administrador":(u.role==="funcionario"?"Funcionário":"Pendente"),
-        roleKey:u.role, status:u.role==="pendente"?"pendente":"ativo" };
+        roleKey:u.role, status:u.role==="pendente"?"pendente":"ativo",
+        permissions:(u.permissions&&typeof u.permissions==="object")?u.permissions:{} };
     });
     state.dbError="";
   });
@@ -984,7 +1046,7 @@ function renderLogin(){
 /* ============ Painel do dono ============ */
 function renderAdmin(){
   var today=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-  var visibleTabs=ADMIN_TABS.filter(function(t){ return isAdmin()||(t.id!=="pagamentos"&&t.id!=="ajustes"); });
+  var visibleTabs=ADMIN_TABS.filter(function(t){ return canSeeTab(t.id); });
   if(!visibleTabs.some(function(t){return t.id===state.adminTab;})) state.adminTab="inicio";
   var nav=visibleTabs.map(function(t){
     return '<button type="button" data-tab="'+t.id+'" aria-pressed="'+(state.adminTab===t.id)+'">'+t.label+'</button>';
@@ -992,10 +1054,13 @@ function renderAdmin(){
   var tabById={}; ADMIN_TABS.forEach(function(t){tabById[t.id]=t;});
   var moreTabs=MORE_TABS.filter(function(id){return visibleTabs.some(function(t){return t.id===id;});});
   var inMore=moreTabs.indexOf(state.adminTab)!==-1;
-  var bottom=BOTTOM_TABS.map(function(id){
-    return '<button type="button" data-tab="'+id+'" aria-pressed="'+(state.adminTab===id)+'">'+tabIcon(id)+tabById[id].label+'</button>';
-  }).join("")
-    +'<button type="button" data-more-open aria-haspopup="dialog" aria-expanded="'+moreOpen+'" aria-pressed="'+(moreOpen||inMore)+'" aria-label="Mais opções do painel'+(inMore?", aba atual: "+tabById[state.adminTab].label:"")+'">'+tabIcon("mais")+'Mais</button>';
+  var bottom=BOTTOM_TABS.filter(function(id){ return visibleTabs.some(function(t){return t.id===id;}); })
+    .map(function(id){
+      return '<button type="button" data-tab="'+id+'" aria-pressed="'+(state.adminTab===id)+'">'+tabIcon(id)+tabById[id].label+'</button>';
+    }).join("")
+    +(moreTabs.length
+      ? '<button type="button" data-more-open aria-haspopup="dialog" aria-expanded="'+moreOpen+'" aria-pressed="'+(moreOpen||inMore)+'" aria-label="Mais opções do painel'+(inMore?", aba atual: "+tabById[state.adminTab].label:"")+'">'+tabIcon("mais")+'Mais</button>'
+      : "");
   var sheet="";
   if(moreOpen){
     sheet='<div class="more-backdrop" data-more-close></div>'
@@ -1509,19 +1574,58 @@ function viewGateways(){
 }
 
 function viewSettings(){
-  var users=state.users.map(function(u){
+  var meId=state.profile?state.profile.id:null;
+  var users=state.users.filter(function(u){
+    /* Oculto: some da lista dos outros; ele mesmo continua se vendo */
+    return !(permsOf(u).oculto && u.id!==meId);
+  }).map(function(u){
+    var oculto=!!permsOf(u).oculto;
     var actions="";
-    if(u.status==="pendente"){
-      actions='<button type="button" class="btn-sm btn-approve" data-user-approve="'+u.id+'">Aprovar como funcionário</button>'
-        +'<button type="button" class="btn-sm btn-reject" data-user-reject="'+u.id+'">Recusar</button>';
-    }else if(state.profile&&u.id!==state.profile.id){
-      actions = u.roleKey==="admin"
-        ? '<button type="button" class="btn-sm btn-outline" data-user-role="'+u.id+'" data-role="funcionario">Tornar funcionário</button>'
-        : '<button type="button" class="btn-sm btn-outline" data-user-role="'+u.id+'" data-role="admin">Tornar administrador</button>';
+    if(isAdmin()){
+      if(u.status==="pendente"){
+        actions='<button type="button" class="btn-sm btn-approve" data-user-approve="'+u.id+'">Aprovar como funcionário</button>'
+          +'<button type="button" class="btn-sm btn-reject" data-user-reject="'+u.id+'">Recusar</button>';
+      }else if(u.id!==meId){
+        actions = u.roleKey==="admin"
+          ? '<button type="button" class="btn-sm btn-outline" data-user-role="'+u.id+'" data-role="funcionario">Tornar funcionário</button>'
+          : '<button type="button" class="btn-sm btn-outline" data-user-role="'+u.id+'" data-role="admin">Tornar administrador</button>';
+      }
+      if(u.status!=="pendente"){
+        actions+='<button type="button" class="btn-sm btn-outline" data-user-perms="'+u.id+'" aria-expanded="'+(editingPermsId===u.id)+'">Permissões</button>'
+          +'<button type="button" class="btn-sm btn-outline" data-user-hide="'+u.id+'">'+(oculto?"Mostrar":"Ocultar")+'</button>';
+      }
     }
-    return '<div class="user-row"><div class="info"><strong>'+esc(u.name)+'</strong>'
-      +'<span>'+esc(u.email)+' · '+esc(u.role)+(u.status==="pendente"?" · aguardando aprovação":"")+'</span></div>'+actions+'</div>';
+    var row='<div class="user-row"><div class="info"><strong>'+esc(u.name)+(oculto?' <span style="font-size:.68rem;font-weight:800;color:var(--dim);border:1px solid var(--border);border-radius:999px;padding:.1rem .5rem;vertical-align:middle">oculto</span>':"")+'</strong>'
+      +'<span>'+esc(u.email)+' · '+esc(u.role)+(u.status==="pendente"?" · aguardando aprovação":"")+'</span>'
+      +(u.status!=="pendente"?'<span style="display:block">'+esc(permSummary(u))+'</span>':"")
+      +'</div>'+actions+'</div>';
+    if(editingPermsId===u.id && isAdmin()){
+      row+='<div class="card" style="padding:1rem"><p class="lbl">Permissões de '+esc(u.name)+' (Início sempre liberado)</p>'
+        +permCheckboxes("perm-edit-"+u.id,u.roleKey,permsOf(u))
+        +'<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem">'
+        +'<button type="button" class="btn btn-primary clip" data-perms-save="'+u.id+'">Salvar permissões</button>'
+        +'<button type="button" class="btn-sm btn-outline" data-perms-cancel>Cancelar</button></div>'
+        +(u.roleKey==="admin"?'<p class="small-note" style="margin-top:.6rem">Administrador enxerga todas as áreas, independente das caixinhas.</p>':"")
+        +'</div>';
+    }
+    return '<div style="display:grid;gap:.6rem">'+row+'</div>';
   }).join("");
+  var newUserForm = isAdmin()
+    ? '<form class="card" id="new-user-form" style="margin-top:1.5rem">'
+      +'<h3 class="anton" style="font-size:1.15rem;margin-bottom:.4rem">Cadastrar usuário</h3>'
+      +'<p style="color:var(--dim);font-size:.9rem;margin-bottom:1rem">Crie o acesso do dono ou de um funcionário já com cargo e permissões. Passe a senha temporária para a pessoa entrar.</p>'
+      +'<div class="form-grid">'
+      +'<div><label class="lbl" for="nu-name">Nome</label><input id="nu-name" class="field" autocomplete="off" placeholder="Ex.: Enzo" /></div>'
+      +'<div><label class="lbl" for="nu-email">E-mail</label><input id="nu-email" class="field" type="email" autocomplete="off" placeholder="email@exemplo.com" /></div>'
+      +'<div><label class="lbl" for="nu-pass">Senha temporária</label><input id="nu-pass" class="field" autocomplete="new-password" placeholder="Mínimo 6 caracteres" /></div>'
+      +'<div><label class="lbl" for="nu-role">Cargo</label><select id="nu-role" class="field">'
+      +'<option value="funcionario">Funcionário</option><option value="admin">Administrador</option></select></div>'
+      +'<div class="full"><p class="lbl">Permissões por área (Início sempre liberado)</p>'
+      +permCheckboxes("nu-perm","funcionario",{})
+      +'<p class="small-note" style="margin-top:.5rem">Administrador enxerga todas as áreas, independente das caixinhas.</p></div>'
+      +'</div><div class="notice" id="nu-notice" role="status"></div>'
+      +'<button type="submit" class="btn btn-primary clip" style="margin-top:1rem">Cadastrar usuário</button></form>'
+    : "";
   return '<section style="margin-top:.75rem">'
     +secHead("Ajustes","Dados da loja que aparecem na página pública e quem pode entrar no painel.",false)
     +'<div class="two-col"><form class="card" id="biz-form">'
@@ -1535,8 +1639,9 @@ function viewSettings(){
     +'<button type="submit" class="btn btn-primary clip" style="margin-top:1rem">Salvar dados</button>'
     +'<p class="small-note" style="margin-top:.7rem">Horário e endereço ficam “a confirmar” na página pública até serem preenchidos e salvos aqui.</p></form>'
     +'<div class="card"><h3 class="anton" style="font-size:1.15rem">Quem acessa o painel</h3>'
-    +'<p style="color:var(--dim);font-size:.9rem;margin:.5rem 0 1rem">Só o primeiro cadastro virou administrador. Novos cadastros ficam pendentes até o administrador aprovar aqui.</p>'
-    +'<div style="display:grid;gap:.6rem">'+users+'</div></div></div></section>';
+    +'<p style="color:var(--dim);font-size:.9rem;margin:.5rem 0 1rem">Cadastre usuários no formulário abaixo, ajuste as permissões de cada um ou oculte um cadastro da lista dos outros. Cadastros feitos pela tela de entrada ficam pendentes até aprovação.</p>'
+    +'<div style="display:grid;gap:.6rem">'+users+'</div></div></div>'
+    +newUserForm+'</section>';
 }
 
 /* ============ Ações do painel (gravando no Supabase) ============ */
@@ -1928,6 +2033,87 @@ function bindAdmin(){
       sbFetch("/rest/v1/profiles?id=eq."+id,{method:"PATCH",prefer:"return=minimal",body:{role:role}})
       .then(function(){ return refreshAdmin(role==="admin"?"Usuário agora é administrador.":"Usuário agora é funcionário."); })
       .catch(function(err){ toast(sbErrorMsg(err)); });
+    });
+  });
+  /* Cadastrar usuário (sem trocar a sessão do admin) */
+  var nuForm=$("#new-user-form");
+  if(nuForm) nuForm.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var nome=$("#nu-name").value.trim(), email=$("#nu-email").value.trim(),
+        pass=$("#nu-pass").value, role=$("#nu-role").value;
+    var notice=$("#nu-notice");
+    function fail(msg){ notice.className="notice err show"; notice.textContent=msg; }
+    if(nome.length<2) return fail("Informe o nome do usuário.");
+    if(email.indexOf("@")<1) return fail("Informe um e-mail válido.");
+    if(pass.length<6) return fail("A senha temporária precisa de pelo menos 6 caracteres.");
+    var perms=readPerms("nu-perm");
+    var btn=ev.target.querySelector('button[type="submit"]');
+    btn.disabled=true; btn.textContent="Cadastrando…";
+    sbFetch("/auth/v1/signup",{method:"POST",anon:true,
+      body:{email:email,password:pass,data:{nome:nome}}})
+    .then(function(res){
+      var uid=(res&&res.user&&res.user.id)||(res&&res.id);
+      if(!uid) throw new Error("Cadastro criado, mas não consegui identificar o usuário para aplicar cargo e permissões. Aprove ele na lista acima.");
+      return patchProfile(uid,{nome:nome,email:email,role:role,permissions:perms});
+    })
+    .then(function(result){
+      return refreshAdmin().then(function(){
+        if(result&&result.migrationMissing) toast(MIGRATION_WARN);
+        else toast(nome+" cadastrado como "+(role==="admin"?"administrador":"funcionário")+". Passe a senha temporária para ele entrar.");
+      });
+    })
+    .catch(function(err){
+      fail(sbErrorMsg(err));
+      btn.disabled=false; btn.textContent="Cadastrar usuário";
+    });
+  });
+  /* Editar permissões inline */
+  $all("[data-user-perms]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-user-perms");
+      editingPermsId=(editingPermsId===id)?null:id;
+      renderAdmin();
+    });
+  });
+  $all("[data-perms-cancel]").forEach(function(b){
+    b.addEventListener("click",function(){ editingPermsId=null; renderAdmin(); });
+  });
+  $all("[data-perms-save]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-perms-save");
+      var u=state.users.filter(function(x){return x.id===id;})[0];
+      var perms=Object.assign({},permsOf(u),readPerms("perm-edit-"+id));
+      b.disabled=true; b.textContent="Salvando…";
+      patchProfile(id,{permissions:perms})
+      .then(function(result){
+        if(state.profile&&id===state.profile.id) state.profile.permissions=perms;
+        editingPermsId=null;
+        return refreshAdmin().then(function(){
+          toast(result.migrationMissing?MIGRATION_WARN:"Permissões de "+(u?u.name:"usuário")+" salvas.");
+        });
+      })
+      .catch(function(err){ toast(sbErrorMsg(err)); b.disabled=false; b.textContent="Salvar permissões"; });
+    });
+  });
+  /* Ocultar / mostrar cadastro na lista dos outros */
+  $all("[data-user-hide]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-user-hide");
+      var u=state.users.filter(function(x){return x.id===id;})[0];
+      var perms=Object.assign({},permsOf(u));
+      perms.oculto=!perms.oculto;
+      b.disabled=true;
+      patchProfile(id,{permissions:perms})
+      .then(function(result){
+        if(state.profile&&id===state.profile.id) state.profile.permissions=perms;
+        return refreshAdmin().then(function(){
+          if(result.migrationMissing) toast(MIGRATION_WARN);
+          else toast(perms.oculto
+            ? (u?u.name:"Usuário")+" oculto: não aparece mais na lista dos outros."
+            : (u?u.name:"Usuário")+" visível de novo na lista.");
+        });
+      })
+      .catch(function(err){ toast(sbErrorMsg(err)); b.disabled=false; });
     });
   });
 }

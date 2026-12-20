@@ -17,8 +17,11 @@ create table if not exists public.profiles (
   nome text not null default '',
   email text not null default '',
   role text not null default 'pendente' check (role in ('admin','funcionario','pendente')),
+  permissions jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+-- Para bancos já criados antes das permissões por área:
+alter table public.profiles add column if not exists permissions jsonb not null default '{}'::jsonb;
 
 create table if not exists public.packages (
   id uuid primary key default gen_random_uuid(),
