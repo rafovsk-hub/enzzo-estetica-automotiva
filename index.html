@@ -669,6 +669,11 @@ input[type="file"].field{padding:.55rem .75rem}
 .pkg-msg{margin-top:.9rem;background:#0b2e1c;border:1px solid #14532d;border-radius:6px;padding:.75rem .85rem;font-size:.92rem;line-height:1.45;color:#dcfce7}
 .pkg-msg small{display:block;color:#86efac;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.35rem}
 .pkg-modal-actions{display:grid;gap:.55rem;margin-top:1rem}
+.pkg-modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.9rem}
+.pkg-modal-fields label{font-size:.78rem;font-weight:700;color:var(--dim);display:grid;gap:.3rem}
+.pkg-modal-fields input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:#fff;padding:.65rem .7rem;font:inherit;font-size:.92rem}
+.pkg-modal-fields input:focus{outline:2px solid var(--azure);outline-offset:1px}
+@media(max-width:420px){.pkg-modal-fields{grid-template-columns:1fr}}
 .pkg-modal-actions .btn{width:100%;justify-content:center;text-align:center}
 .pkg-wa{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;background:#25d366;color:#fff;flex:none;box-shadow:0 4px 14px rgba(37,211,102,.35)}
 .pkg-wa svg{width:1.15rem;height:1.15rem}
@@ -1308,15 +1313,43 @@ function openPkgModal(p){
     +'<span class="price-big anton">'+money(p.price)+'</span></div>'
     +(p.description?'<p class="desc">'+esc(p.description)+'</p>':"")
     +'<div class="pkg-msg"><small>Mensagem que vai no WhatsApp</small>'+esc(msg)+'</div>'
+    +'<div class="pkg-modal-fields">'
+    +'<label>Seu nome (opcional)<input id="pkg-cust-name" type="text" placeholder="Como te chamamos?" autocomplete="name" /></label>'
+    +'<label>Seu WhatsApp (opcional)<input id="pkg-cust-whats" type="tel" placeholder="(14) 99999-0000" inputmode="tel" autocomplete="tel" /></label>'
+    +'</div>'
     +'<div class="pkg-modal-actions">'
-    +'<a class="btn btn-whats clip" href="https://wa.me/'+bizWhatsDigits()+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>Chamar no WhatsApp</a>'
+    +'<button type="button" class="btn btn-whats clip" data-pkg-wa><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg><span>Chamar no WhatsApp</span></button>'
     +'</div></div></section>';
   document.body.appendChild(back);
   document.body.style.overflow="hidden";
   document.addEventListener("keydown",pkgModalEsc);
   back.addEventListener("click",function(ev){ if(ev.target===back) closePkgModal(); });
   $("[data-pkg-close]",back).addEventListener("click",closePkgModal);
-  var wa=$(".btn-whats",back); if(wa) wa.focus();
+  var wa=$("[data-pkg-wa]",back);
+  if(wa) wa.addEventListener("click",function(){
+    if(wa.disabled) return;
+    var nome=$("#pkg-cust-name",back).value.trim();
+    var whats=$("#pkg-cust-whats",back).value.trim();
+    var finalMsg=msg+(nome?(" Meu nome é "+nome+"."):"");
+    var waUrl="https://wa.me/"+bizWhatsDigits()+"?text="+encodeURIComponent(finalMsg);
+    wa.disabled=true;
+    var win=window.open("","_blank");
+    var lbl=wa.querySelector("span"); if(lbl) lbl.textContent="Registrando e abrindo…";
+    sbFetch("/rest/v1/bookings",{method:"POST",prefer:"return=minimal",body:{
+      package_id:String(p.id).indexOf("fb")===0?null:p.id,
+      package_name:p.name, customer_name:nome||"Cliente pelo WhatsApp", whatsapp:whats,
+      vehicle:"", plate:"", booking_date:todayISO(), booking_time:null,
+      status:"pendente", price:p.price, payment_status:"pendente",
+      source:"WhatsApp (pacote)", notes:"Veio do botão WhatsApp do pacote "+p.name+" na página."
+    }}).then(function(){
+      toast("Pedido registrado! A Enzzo confirma pelo WhatsApp.");
+    }).catch(function(){
+      toast("Abrindo o WhatsApp — se puder, confirme seu nome por lá.");
+    }).then(function(){
+      closePkgModal();
+      if(win){ win.opener=null; win.location.href=waUrl; } else window.open(waUrl,"_blank","noreferrer");
+    });
+  });
 }
 
 function renderPublic(){
