@@ -708,22 +708,64 @@ body.fx-off #screen-public .bubbles,body.fx-off #screen-public .hero-glow,body.f
 body.fx-off #screen-public .marquee-track,body.fx-off #screen-public .reveal{animation:none;transition:none;opacity:1;transform:none}
 body.fx-light #screen-public .bubbles{opacity:.35}
 body.fx-light #screen-public .hero-glow{opacity:.45}
-/* Menu Aparência */
-.ap-grid{display:grid;gap:1rem}
-@media(min-width:1024px){.ap-grid{grid-template-columns:1.15fr .85fr;align-items:start}}
-.ap-preview{position:sticky;top:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--pub-bg,#02050d);padding:1rem;overflow:hidden}
-.ap-prev-hero{border:1px solid var(--border);border-radius:var(--radius);padding:1rem;background:linear-gradient(135deg,var(--pub-card,#060f24),transparent);position:relative;overflow:hidden}
+/* Menu Aparência — compacto, seções recolhíveis */
+.ap-wrap .sec-head{margin-bottom:.6rem}
+.ap-layout{display:grid;gap:.7rem;align-items:start}
+@media(min-width:1024px){.ap-layout{grid-template-columns:1.15fr .85fr}}
+.ap-main{display:grid;gap:.55rem;min-width:0}
+.ap-sec{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.ap-sec-head{width:100%;display:flex;align-items:center;gap:.6rem;min-height:52px;padding:.55rem .8rem;background:none;border:0;color:var(--text);text-align:left;cursor:pointer;font-family:inherit}
+.ap-sec-head:active{background:rgba(255,255,255,.04)}
+.ap-sec-title{font-size:1rem;letter-spacing:.02em;white-space:nowrap}
+.ap-sec-sum{margin-left:auto;display:flex;align-items:center;gap:.35rem;color:var(--dim);font-size:.78rem;font-weight:700;text-align:right;min-width:0}
+.ap-sec-sum .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11rem}
+.ap-dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.35);flex:none}
+.ap-chev{flex:none;color:var(--azure);font-size:1.05rem;line-height:1;transition:transform .2s}
+.ap-sec.open .ap-chev{transform:rotate(180deg)}
+.ap-sec-body{display:none;padding:.15rem .8rem .8rem;border-top:1px solid rgba(255,255,255,.06)}
+.ap-sec.open .ap-sec-body{display:block}
+.ap-sec .lbl{margin-bottom:.25rem;font-size:.66rem}
+.ap-sec .field{min-height:40px;padding:.45rem .6rem}
+.ap-sec .form-grid{gap:.6rem}
+@media(max-width:639px){.ap-sec .form-grid{grid-template-columns:1fr 1fr}}
+.ap-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:.5rem;padding-top:.55rem}
+.ap-color-row{border:1px solid rgba(255,255,255,.07);border-radius:var(--radius);padding:.5rem .6rem}
+.ap-color-row .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-color-ctl{display:flex;gap:.4rem;align-items:center}
+.ap-color-row input[type=color]{width:40px;height:34px;flex:none;border:1px solid var(--border);border-radius:6px;background:var(--field);padding:2px;cursor:pointer}
+.ap-color-row input[type=text]{width:100%;min-width:0;font-size:14px;text-transform:lowercase}
+.ap-ranges{display:grid;gap:.15rem;padding-top:.4rem}
+@media(min-width:640px){.ap-ranges{grid-template-columns:1fr 1fr;column-gap:1.2rem}}
+.ap-range-row{display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem;align-items:center;padding:.3rem 0}
+.ap-range-row input[type=range]{grid-column:1/-1;width:100%;height:26px;margin:0;accent-color:var(--accent)}
+.ap-val{font-weight:800;color:var(--azure);font-size:.82rem}
+.ap-preview{border:1px solid var(--border);border-radius:var(--radius);background:var(--pub-bg,#02050d);padding:.7rem;overflow:hidden}
+@media(min-width:1024px){.ap-preview{position:sticky;top:.75rem;padding:1rem}}
+.ap-prev-hero{border:1px solid var(--border);border-radius:var(--radius);padding:.8rem;background:linear-gradient(135deg,var(--pub-card,#060f24),transparent);position:relative;overflow:hidden}
 .ap-prev-hero h3{font-size:calc(1.6rem * var(--pub-title-scale,1));margin:.2rem 0}
 .ap-prev-hero h3 span{color:var(--azure)}
-.ap-prev-card{margin-top:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:.85rem}
+.ap-prev-card{margin-top:.6rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:.7rem}
 .ap-prev-price{font-size:calc(1.35rem * var(--pub-price-scale,1));color:var(--azure)}
-.ap-color-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.ap-color-row input[type=color]{width:52px;height:38px;border:1px solid var(--border);border-radius:6px;background:var(--field);padding:2px;cursor:pointer}
-.ap-color-row input[type=text]{width:96px}
-.ap-range-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem 0}
-.ap-range-row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
-.ap-val{font-weight:800;color:var(--azure);font-size:.85rem}
-.ap-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+@media(max-width:1023px){
+  .ap-preview{order:-1;padding:.55rem}
+  .ap-preview .small-note{display:none}
+  .ap-prev-hero{padding:.6rem .7rem}
+  .ap-prev-hero h3{font-size:calc(1.15rem * var(--pub-title-scale,1));margin:.1rem 0}
+  .ap-prev-hero p{display:none}
+  .ap-prev-hero .badge{display:none}
+  .ap-prev-card{margin-top:.45rem;padding:.5rem .7rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+  .ap-prev-card p{display:none}
+  .ap-prev-price{margin-left:auto}
+}
+.ap-savebar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:.55rem;align-items:center;margin-top:.7rem;padding:.55rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(4,16,42,.94);backdrop-filter:blur(8px);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media(min-width:1024px){.ap-savebar{bottom:1rem}}
+.ap-savebar .btn{flex:1;min-height:44px}
+.ap-savebar .btn-outline{flex:0 1 auto}
+.ap-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.7rem}
+.ap-sec .slide-row{padding:.6rem;margin-bottom:.5rem}
+.ap-sec .slide-thumb{width:4.2rem;height:2.6rem}
+.ap-sec .slide-row-head{margin-bottom:.45rem;gap:.5rem}
+@media(prefers-reduced-motion:reduce){.ap-chev{transition:none}}
 
 /* Hero slides */
 .hero-slides{position:absolute;inset:0;overflow:hidden}
@@ -2147,7 +2189,7 @@ function viewAppearance(){
   state.apDraft=ap;
   var colors=AP_COLORS.map(function(c){
     return '<div class="ap-color-row"><label class="lbl" style="margin:0" for="ap-'+c[0]+'">'+c[1]+'</label>'
-      +'<span style="display:flex;gap:.45rem;align-items:center">'
+      +'<span class="ap-color-ctl">'
       +'<input type="text" class="field" id="ap-'+c[0]+'-hex" value="'+ap[c[0]]+'" maxlength="7" aria-label="'+c[1]+' (hex)" />'
       +'<input type="color" id="ap-'+c[0]+'" value="'+ap[c[0]]+'" aria-label="'+c[1]+'" /></span></div>';
   }).join("");
@@ -2159,31 +2201,47 @@ function viewAppearance(){
       +'<input type="range" id="ap-'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" /></div>';
   }
   var pct=function(v){ return Math.round(v*100)+"%"; };
-  return '<section style="margin-top:.75rem">'
-    +secHead("Aparência","Personalize cores, fontes e tamanhos da página do cliente. A prévia muda na hora; Salvar publica para todo mundo.",false)
-    +'<div class="ap-grid"><div class="card">'
-    +'<h3 class="anton" style="font-size:1.15rem;margin-bottom:.5rem">Cores</h3>'+colors
-    +'<h3 class="anton" style="font-size:1.15rem;margin:1.2rem 0 .5rem">Fontes</h3>'
-    +'<div class="form-grid"><div><label class="lbl" for="ap-fontTitle">Fonte dos títulos</label>'
-    +'<select id="ap-fontTitle" class="field">'+fontOpts(ap.fontTitle)+'</select></div>'
-    +'<div><label class="lbl" for="ap-fontText">Fonte do texto</label>'
-    +'<select id="ap-fontText" class="field">'+fontOpts(ap.fontText)+'</select></div></div>'
-    +'<h3 class="anton" style="font-size:1.15rem;margin:1.2rem 0 .5rem">Tamanhos e forma</h3>'
-    +range("textScale","Tamanho do texto",.8,1.3,.05,ap.textScale,pct(ap.textScale))
-    +range("titleScale","Tamanho dos títulos",.8,1.4,.05,ap.titleScale,pct(ap.titleScale))
-    +range("priceScale","Tamanho dos preços",.8,1.5,.05,ap.priceScale,pct(ap.priceScale))
-    +range("radius","Arredondamento dos cards",0,28,1,ap.radius,ap.radius+"px")
-    +'<div class="form-grid" style="margin-top:.6rem"><div><label class="lbl" for="ap-density">Espaçamento</label>'
-    +'<select id="ap-density" class="field"><option value="normal"'+(ap.density==="normal"?" selected":"")+'>Normal</option>'
-    +'<option value="compacto"'+(ap.density==="compacto"?" selected":"")+'>Compacto</option></select></div>'
-    +'<div><label class="lbl" for="ap-effects">Efeitos (bolhas e brilhos)</label>'
-    +'<select id="ap-effects" class="field">'
-    +'<option value="forte"'+(ap.effects==="forte"?" selected":"")+'>Forte</option>'
-    +'<option value="leve"'+(ap.effects==="leve"?" selected":"")+'>Leve</option>'
-    +'<option value="desligado"'+(ap.effects==="desligado"?" selected":"")+'>Desligado</option></select></div></div>'
+  if(state.apSection===undefined) state.apSection="cores";
+  var open=state.apSection;
+  function sec(id,title,summary,body){
+    var isOpen=open===id;
+    return '<div class="ap-sec'+(isOpen?" open":"")+'" data-ap-sec="'+id+'">'
+      +'<button type="button" class="ap-sec-head" data-ap-toggle="'+id+'" aria-expanded="'+isOpen+'" aria-controls="ap-body-'+id+'">'
+      +'<span class="ap-sec-title anton">'+title+'</span>'
+      +'<span class="ap-sec-sum">'+summary+'</span>'
+      +'<span class="ap-chev" aria-hidden="true">▾</span></button>'
+      +'<div class="ap-sec-body" id="ap-body-'+id+'">'+body+'</div></div>';
+  }
+  var dots=["accent","azure","bg","whats"].map(function(k){
+    return '<span class="ap-dot" data-ap-dot="'+k+'" style="background:'+ap[k]+'"></span>'; }).join("");
+  var slides=slidesDraft();
+  var slidesAtivos=slides.filter(function(x){return x.active;}).length;
+  return '<section class="ap-wrap" style="margin-top:.5rem">'
+    +secHead("Aparência","Toque numa seção para abrir. A prévia muda na hora; Salvar publica para todo mundo.",false)
+    +'<div class="ap-layout"><div class="ap-main">'
+    +sec("cores","Cores",dots,'<div class="ap-colors">'+colors+'</div>')
+    +sec("fontes","Fontes",'<span class="txt">'+esc(ap.fontTitle)+' / '+esc(ap.fontText)+'</span>',
+      '<div class="form-grid" style="padding-top:.55rem"><div><label class="lbl" for="ap-fontTitle">Fonte dos títulos</label>'
+      +'<select id="ap-fontTitle" class="field">'+fontOpts(ap.fontTitle)+'</select></div>'
+      +'<div><label class="lbl" for="ap-fontText">Fonte do texto</label>'
+      +'<select id="ap-fontText" class="field">'+fontOpts(ap.fontText)+'</select></div></div>')
+    +sec("tamanhos","Tamanhos e efeitos",'<span class="txt">Texto '+pct(ap.textScale)+' · Efeitos '+esc(ap.effects)+'</span>',
+      '<div class="ap-ranges">'
+      +range("textScale","Tamanho do texto",.8,1.3,.05,ap.textScale,pct(ap.textScale))
+      +range("titleScale","Tamanho dos títulos",.8,1.4,.05,ap.titleScale,pct(ap.titleScale))
+      +range("priceScale","Tamanho dos preços",.8,1.5,.05,ap.priceScale,pct(ap.priceScale))
+      +range("radius","Arredondamento dos cards",0,28,1,ap.radius,ap.radius+"px")
+      +'</div><div class="form-grid" style="margin-top:.45rem"><div><label class="lbl" for="ap-density">Espaçamento</label>'
+      +'<select id="ap-density" class="field"><option value="normal"'+(ap.density==="normal"?" selected":"")+'>Normal</option>'
+      +'<option value="compacto"'+(ap.density==="compacto"?" selected":"")+'>Compacto</option></select></div>'
+      +'<div><label class="lbl" for="ap-effects">Efeitos (bolhas e brilhos)</label>'
+      +'<select id="ap-effects" class="field">'
+      +'<option value="forte"'+(ap.effects==="forte"?" selected":"")+'>Forte</option>'
+      +'<option value="leve"'+(ap.effects==="leve"?" selected":"")+'>Leve</option>'
+      +'<option value="desligado"'+(ap.effects==="desligado"?" selected":"")+'>Desligado</option></select></div></div>')
+    +sec("slides","Slides do hero",'<span class="txt">'+slides.length+' slide'+(slides.length===1?"":"s")+' · '+slidesAtivos+' ativo'+(slidesAtivos===1?"":"s")+'</span>',
+      viewHeroSlides())
     +'<div class="notice" id="ap-notice" role="status"></div>'
-    +'<div class="ap-actions"><button type="button" class="btn btn-primary clip" id="ap-save">Salvar e publicar</button>'
-    +'<button type="button" class="btn btn-outline" id="ap-reset">Restaurar padrão</button></div>'
     +'</div>'
     +'<div class="ap-preview" id="ap-preview" aria-label="Prévia da página do cliente">'
     +'<p class="small-note" style="margin:0 0 .6rem">Prévia ao vivo</p>'
@@ -2194,20 +2252,42 @@ function viewAppearance(){
     +'<div class="ap-prev-card"><strong class="anton" style="font-size:calc(1.1rem * var(--pub-title-scale,1))">Interior e Exterior</strong>'
     +'<p style="color:var(--dim);margin:.3rem 0">Aspiração, painel, vidros, espuma e secagem.</p>'
     +'<span class="ap-prev-price anton">R$ 50,00</span></div>'
-    +'</div></div>'+viewHeroSlides()+'</section>';
+    +'</div></div>'
+    +'<div class="ap-savebar"><button type="button" class="btn btn-outline" id="ap-reset">Restaurar padrão</button>'
+    +'<button type="button" class="btn btn-primary clip" id="ap-save">Salvar e publicar</button></div>'
+    +'</section>';
 }
 function bindAppearance(){
   if(state.adminTab!=="aparencia") return;
   bindHeroSlides();
+  $all("[data-ap-toggle]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-ap-toggle");
+      var wasOpen=state.apSection===id;
+      state.apSection=wasOpen?null:id;
+      $all("[data-ap-sec]").forEach(function(secEl){
+        var on=secEl.getAttribute("data-ap-sec")===state.apSection;
+        secEl.classList.toggle("open",on);
+        var head=secEl.querySelector("[data-ap-toggle]");
+        if(head) head.setAttribute("aria-expanded",on?"true":"false");
+      });
+    });
+  });
   function draft(){ state.apDraft=apNorm(state.apDraft||state.appearance); return state.apDraft; }
   function preview(){ applyAppearance(draft()); }
   AP_COLORS.forEach(function(c){
     var picker=document.getElementById("ap-"+c[0]), hex=document.getElementById("ap-"+c[0]+"-hex");
     if(picker) picker.addEventListener("input",function(){
-      draft()[c[0]]=picker.value; if(hex) hex.value=picker.value; preview(); });
+      draft()[c[0]]=picker.value; if(hex) hex.value=picker.value;
+      var dot=document.querySelector('[data-ap-dot="'+c[0]+'"]');
+      if(dot) dot.style.background=picker.value;
+      preview(); });
     if(hex) hex.addEventListener("input",function(){
       var v=hex.value.trim(); if(v[0]!=="#") v="#"+v;
-      if(/^#[0-9a-fA-F]{6}$/.test(v)){ draft()[c[0]]=v; if(picker) picker.value=v; preview(); } });
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){ draft()[c[0]]=v; if(picker) picker.value=v;
+        var dot=document.querySelector('[data-ap-dot="'+c[0]+'"]');
+        if(dot) dot.style.background=v;
+        preview(); } });
   });
   ["fontTitle","fontText","density","effects"].forEach(function(k){
     var el=document.getElementById("ap-"+k);
@@ -2264,12 +2344,11 @@ function viewHeroSlides(){
       +'</div><label class="switch-row" style="margin-top:.5rem"><input type="checkbox" data-slide-active="'+i+'"'+(sl.active?" checked":"")+' /> Ativo (aparece no site)</label>'
       +'</div>';
   }).join("");
-  return '<div class="card" style="margin-top:1rem"><h3 class="anton" style="font-size:1.15rem;margin-bottom:.3rem">Slides do hero</h3>'
-    +'<p class="small-note" style="margin:0 0 .8rem">Fotos que passam no topo da página do cliente, trocando a cada poucos segundos. Os marcados como <strong>Demo</strong> são fotos de exemplo — troque pelas fotos reais da Enzzo colando a URL da imagem.</p>'
+  return '<p class="small-note" style="margin:.55rem 0 .7rem">Fotos que passam no topo da página do cliente, trocando a cada poucos segundos. Os marcados como <strong>Demo</strong> são fotos de exemplo — troque pelas fotos reais da Enzzo colando a URL da imagem.</p>'
     +(rows||'<p class="empty">Nenhum slide. Adicione um abaixo; sem slides, o site usa os 3 demo padrão.</p>')
     +'<div class="ap-actions"><button type="button" class="btn btn-outline" id="slide-add">＋ Adicionar slide</button>'
     +'<button type="button" class="btn btn-primary clip" id="slide-save">Salvar slides</button></div>'
-    +'<div class="notice" id="slide-notice" role="status"></div></div>';
+    +'<div class="notice" id="slide-notice" role="status"></div>';
 }
 function bindHeroSlides(){
   if(state.adminTab!=="aparencia") return;
