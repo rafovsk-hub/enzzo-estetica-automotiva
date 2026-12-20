@@ -31,10 +31,13 @@ create table if not exists public.packages (
   duration_minutes int not null default 60 check (duration_minutes > 0),
   active boolean not null default true,
   image_url text,
+  whatsapp_message text,
   sort_order int not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.packages add column if not exists whatsapp_message text;
 
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),

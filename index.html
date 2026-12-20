@@ -912,7 +912,7 @@ function fetchProfile(){
 }
 function mapPkg(r,i){
   return { id:r.id, name:r.name, description:r.description||"", price:Number(r.price)||0,
-    duration:r.duration_minutes||60, active:!!r.active,
+    duration:r.duration_minutes||60, active:!!r.active, whatsMsg:r.whatsapp_message||"",
     img:r.image_url||pkgImg(r.name) };
 }
 function mapBooking(r){
@@ -1162,6 +1162,8 @@ function setupPublicFx(){
 
 /* ============ Modal do pacote -> WhatsApp ============ */
 function pkgWhatsMsg(p){
+  var custom=String(p.whatsMsg||"").trim();
+  if(custom) return custom.split("{pacote}").join(p.name).split("{preco}").join(money(p.price));
   var isMoto=/moto/i.test(p.name||"");
   if(isMoto) return "Olá, Enzzo Estética Automotiva! Quero agendar o pacote "+p.name+" ("+money(p.price)+") para minha moto. Pode me passar os horários disponíveis?";
   return "Olá, Enzzo Estética Automotiva! Quero agendar: "+p.name+" ("+money(p.price)+"). Pode me passar os horários disponíveis?";
@@ -1597,6 +1599,8 @@ function viewPackages(){
         +'<div><label class="lbl" for="pk-price-'+p.id+'">Preço (R$)</label><input id="pk-price-'+p.id+'" class="field" inputmode="decimal" value="'+priceShort(p.price)+'" /></div>'
         +'<div><label class="lbl" for="pk-dur-'+p.id+'">Tempo estimado (min)</label><input id="pk-dur-'+p.id+'" class="field" inputmode="numeric" value="'+p.duration+'" /></div>'
         +'<div class="full"><label class="lbl" for="pk-desc-'+p.id+'">Descrição</label><textarea id="pk-desc-'+p.id+'" class="field" rows="2">'+esc(p.description)+'</textarea></div>'
+        +'<div class="full"><label class="lbl" for="pk-whats-'+p.id+'">Mensagem do WhatsApp</label><textarea id="pk-whats-'+p.id+'" class="field" rows="3" placeholder="Ex.: Olá, Enzzo! Quero agendar {pacote} ({preco}). Pode me passar os horários?">'+esc(p.whatsMsg||"")+'</textarea>'
+        +'<p class="small-note" style="margin-top:.4rem">Mensagem que abre no WhatsApp ao tocar neste pacote. Use {pacote} e {preco} — são trocados automaticamente pelo nome e preço. Deixe vazio para usar a mensagem padrão.</p></div>'
         +'<div class="full"><label class="lbl" for="pk-photo-'+p.id+'">Foto do pacote (upload)</label>'
         +'<img class="photo-preview" id="pk-preview-'+p.id+'" src="'+esc(p.img)+'" width="320" height="160" loading="lazy" decoding="async" alt="Prévia da foto do pacote '+esc(p.name)+'" />'
         +'<input id="pk-photo-'+p.id+'" type="file" accept="image/*" class="field" style="margin-top:.6rem" data-photo="'+p.id+'" /></div>'
@@ -2120,6 +2124,7 @@ function bindAdmin(){
         name:$("#pk-name-"+id).value.trim(), price:price,
         duration_minutes:Math.max(5,Number($("#pk-dur-"+id).value)||60),
         description:$("#pk-desc-"+id).value.trim(),
+        whatsapp_message:$("#pk-whats-"+id).value.trim()||null,
         active:$("#pk-active-"+id).checked
       };
       var photo=$("#pk-photo-"+id).getAttribute("data-photo-src");
@@ -2128,7 +2133,16 @@ function bindAdmin(){
       .then(function(){
         state.editingPkg=null;
         return refreshAdmin("Pacote salvo — já reflete na página pública.");
-      }).catch(function(err){ toast(sbErrorMsg(err)); });
+      }).catch(function(err){
+        var m=String((err&&err.message)||"");
+        if(!/whatsapp_message|PGRST204|schema cache/i.test(m)){ toast(sbErrorMsg(err)); return; }
+        var rest=Object.assign({},body); delete rest.whatsapp_message;
+        sbFetch("/rest/v1/packages?id=eq."+id,{method:"PATCH",prefer:"return=minimal",body:rest})
+        .then(function(){
+          state.editingPkg=null;
+          return refreshAdmin("Pacote salvo, mas a mensagem do WhatsApp não: falta rodar a migração no Supabase (SQL Editor): alter table public.packages add column if not exists whatsapp_message text;");
+        }).catch(function(err2){ toast(sbErrorMsg(err2)); });
+      });
     });
   });
   /* Financeiro + Relatórios */
