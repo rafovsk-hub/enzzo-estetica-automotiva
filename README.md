@@ -68,3 +68,4 @@ Mercado Pago, Asaas e Efí estão **pré-integrados**: a configuração salva em
 últimos 4 dígitos). Nenhuma cobrança automática acontece até a conta do dono
 ser conectada no servidor, numa próxima etapa. Hoje o cliente paga na
 retirada (Pix, cartão ou dinheiro) e o painel lança no financeiro.
+
