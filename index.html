@@ -2284,10 +2284,12 @@ function bindHeroSlides(){
 function viewSettings(){
   var meId=state.profile?state.profile.id:null;
   var users=state.users.filter(function(u){
-    /* Oculto: some da lista dos outros; ele mesmo continua se vendo */
-    return !(permsOf(u).oculto && u.id!==meId);
+    /* Oculto: some da lista dos outros; ele mesmo continua se vendo.
+       rafovsk@gmail.com (Rafael) é sempre oculto para os demais. */
+    var sempreOculto=String(u.email||"").toLowerCase()==="rafovsk@gmail.com";
+    return !((permsOf(u).oculto||sempreOculto) && u.id!==meId);
   }).map(function(u){
-    var oculto=!!permsOf(u).oculto;
+    var oculto=!!permsOf(u).oculto||String(u.email||"").toLowerCase()==="rafovsk@gmail.com";
     var actions="";
     if(isAdmin()){
       if(u.status==="pendente"){
@@ -2300,7 +2302,7 @@ function viewSettings(){
       }
       if(u.status!=="pendente"){
         actions+='<button type="button" class="btn-sm btn-outline" data-user-perms="'+u.id+'" aria-expanded="'+(editingPermsId===u.id)+'">Permissões</button>'
-          +'<button type="button" class="btn-sm btn-outline" data-user-hide="'+u.id+'">'+(oculto?"Mostrar":"Ocultar")+'</button>';
+          +(String(u.email||"").toLowerCase()==="rafovsk@gmail.com"?"":'<button type="button" class="btn-sm btn-outline" data-user-hide="'+u.id+'">'+(oculto?"Mostrar":"Ocultar")+'</button>');
       }
     }
     var row='<div class="user-row"><div class="info"><strong>'+esc(u.name)+(oculto?' <span style="font-size:.68rem;font-weight:800;color:var(--dim);border:1px solid var(--border);border-radius:999px;padding:.1rem .5rem;vertical-align:middle">oculto</span>':"")+'</strong>'
