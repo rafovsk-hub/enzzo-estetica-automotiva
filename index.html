@@ -593,7 +593,7 @@ function sbErrorMsg(err){
 function sbFetch(path,opts){
   opts=opts||{};
   var headers={ "apikey":SUPABASE_KEY, "Content-Type":"application/json" };
-  headers["Authorization"]="Bearer "+((state.session&&state.session.access_token)||SUPABASE_KEY);
+  if(state.session&&state.session.access_token) headers["Authorization"]="Bearer "+state.session.access_token;
   if(opts.prefer) headers["Prefer"]=opts.prefer;
   return fetch(SUPABASE_URL+path,{ method:opts.method||"GET", headers:headers,
     body:opts.body?JSON.stringify(opts.body):undefined }).then(function(r){
