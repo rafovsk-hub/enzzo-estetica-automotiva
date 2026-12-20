@@ -990,8 +990,8 @@ function renderAdmin(){
     return '<button type="button" data-tab="'+t.id+'" aria-pressed="'+(state.adminTab===t.id)+'">'+t.label+'</button>';
   }).join("");
   var tabById={}; ADMIN_TABS.forEach(function(t){tabById[t.id]=t;});
-  var inMore=moreTabs.indexOf(state.adminTab)!==-1;
   var moreTabs=MORE_TABS.filter(function(id){return visibleTabs.some(function(t){return t.id===id;});});
+  var inMore=moreTabs.indexOf(state.adminTab)!==-1;
   var bottom=BOTTOM_TABS.map(function(id){
     return '<button type="button" data-tab="'+id+'" aria-pressed="'+(state.adminTab===id)+'">'+tabIcon(id)+tabById[id].label+'</button>';
   }).join("")
