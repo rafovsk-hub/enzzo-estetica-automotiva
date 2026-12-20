@@ -483,7 +483,6 @@ input[type="file"].field{padding:.55rem .75rem}
       <div class="sub">Lavagem e estética automotiva</div>
     </div>
     <div class="spacer"></div>
-    <button type="button" class="btn btn-ghost" id="brand-admin-btn">Área do dono</button>
   </header>
 </div>
 
@@ -939,12 +938,11 @@ function renderPublic(){
     +'</div></aside></section>'
 
     +'<footer class="pub-footer"><p style="margin:0">Enzzo Estética Automotiva — lavagem com capricho.</p>'
-    +'<button type="button" class="btn-sm btn-outline" id="footer-admin">Área do dono</button></footer>';
+    +'</footer>';
 
   $all("[data-pkg]").forEach(function(btn){
     btn.addEventListener("click",function(){ state.selectedPkg=btn.getAttribute("data-pkg"); renderPublic(); });
   });
-  $("#footer-admin").addEventListener("click",function(){ goAdmin(); });
   $("#booking-form").addEventListener("submit",function(ev){
     ev.preventDefault();
     var name=$("#pub-name").value.trim(), whats=$("#pub-whats").value.trim(), date=$("#pub-date").value;
@@ -2125,15 +2123,16 @@ function goAdmin(){
       .catch(function(err){ toast(sbErrorMsg(err)); showScreen("admin"); });
   }else showScreen("login");
 }
-$("#brand-admin-btn").addEventListener("click",goAdmin);
+var IS_ADMIN_ROUTE = /^\/admin\/?$/.test(location.pathname);
 render();
 Promise.all([loadPublic(),restoreSession()]).then(function(){
   var p = state.session ? fetchProfile().catch(function(){return null;}) : Promise.resolve(null);
   return p.then(function(){
+    if(IS_ADMIN_ROUTE){ goAdmin(); return; }
     if(state.screen==="public") renderPublic();
     if(isStaff()) return loadAdminData().catch(function(){});
   });
-}).catch(function(){ if(state.screen==="public") renderPublic(); });
+}).catch(function(){ if(IS_ADMIN_ROUTE) showScreen("login"); else if(state.screen==="public") renderPublic(); });
 </script>
 </body>
 </html>
