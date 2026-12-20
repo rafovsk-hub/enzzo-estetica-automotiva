@@ -79,7 +79,7 @@ img{display:block;max-width:100%}
 .hero{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);margin-top:.25rem}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-shade{position:absolute;inset:0;background:linear-gradient(to top,#02050d 4%,rgba(2,5,13,.72) 55%,rgba(2,5,13,.25))}
-.hero-in{position:relative;padding:3.5rem 1.25rem 1.5rem}
+.hero-in{position:relative;padding:3.5rem 1.25rem 2.7rem}
 .kicker{font-size:.72rem;font-weight:900;letter-spacing:.25em;text-transform:uppercase;color:var(--azure);margin:0}
 .hero h1{font-size:2.1rem;max-width:36rem;margin:.4rem 0 0}
 .hero p.lead{max-width:32rem;font-weight:600;color:#dbe7ff;font-size:.95rem;margin:.6rem 0 0}
@@ -777,12 +777,13 @@ body.fx-light #screen-public .hero-glow{opacity:.45}
 .hero-slide-cap{position:absolute;right:1rem;bottom:3.2rem;z-index:3;text-align:right;max-width:16rem;pointer-events:none}
 .hero-slide-cap b{display:block;font-size:1rem;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 .hero-slide-cap span{display:block;font-size:.8rem;color:#dbe7ff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-.hero-dots{position:absolute;right:1rem;bottom:1rem;z-index:4;display:flex;gap:.4rem}
+.hero-dots{position:absolute;right:1rem;bottom:.85rem;z-index:4;display:flex;gap:.4rem}
 .hero-dots button{width:1.7rem;height:.32rem;border:0;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:background .3s,width .3s}
 .hero-dots button.on{background:var(--azure);width:2.4rem}
-.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(2,5,13,.45);color:#fff;font-size:1.3rem;cursor:pointer;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:2rem;height:2rem;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(2,5,13,.45);color:#fff;font-size:1.3rem;cursor:pointer;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .hero-arrow:hover{background:rgba(46,123,255,.55)}
-.hero-prev{left:.8rem}.hero-next{right:.8rem}
+.hero-prev{left:.55rem}.hero-next{right:.55rem}
+@media(min-width:900px){.hero-in{padding-left:3.4rem;padding-right:3.4rem}}
 @media(min-width:900px){.hero-arrow{display:flex}}
 @media(max-width:640px){.hero-slide-cap{display:none}}
 body.fx-off .hero-slide.on img{animation:none}
@@ -806,7 +807,7 @@ body.fx-off .hero-slide.on img{animation:none}
   #screen-public .hero-slide-cap b{font-size:.72rem;line-height:1.15}
   #screen-public .hero-slide-cap span{font-size:.62rem;line-height:1.25}
   #screen-public .hero-shade{background:linear-gradient(to top,#02050d 0%,rgba(2,5,13,.48) 34%,rgba(2,5,13,.04) 62%,transparent 82%)}
-  #screen-public .hero-in{padding:3.15rem .75rem .65rem}
+  #screen-public .hero-in{padding:3.15rem .75rem 1.75rem}
   #screen-public .kicker{padding:.2rem .45rem;font-size:.6rem;gap:.3rem}
   #screen-public .hero h1{font-size:clamp(1.16rem,5.4vw,1.38rem);line-height:1.06;margin-top:.35rem;max-width:17rem}
   #screen-public .hero p.lead{font-size:.76rem;line-height:1.32;margin-top:.35rem;max-width:18rem}
@@ -1496,8 +1497,6 @@ function renderPublic(){
     +'<div class="hero-in"><p class="kicker'+riseCls+'" style="--d:.05s">Lavagem e estética automotiva</p>'
     +'<h1 class="anton'+riseCls+'" style="--d:.16s">Seu carro limpo, <span class="hl">brilhando</span> e cheiroso</h1>'
     +'<p class="lead'+riseCls+'" style="--d:.28s">Escolha o pacote, peça seu horário por aqui e a gente confirma pelo WhatsApp. Sem fila, sem enrolação.</p>'
-    +'<div class="hero-actions'+riseCls+'" style="--d:.4s"><a class="btn btn-primary clip" href="#pacotes">Ver pacotes</a>'
-    +'<a class="btn btn-whats clip" href="https://wa.me/'+bizWhatsDigits()+'?text='+encodeURIComponent("Olá, Enzzo! Quero agendar uma lavagem.")+'" target="_blank" rel="noreferrer">WhatsApp '+esc(bizWhatsLabel())+'</a></div>'
     +(visible.length?'<div class="hero-stats'+riseCls+'" style="--d:.52s">'
       +'<div class="hero-stat"><b><span data-count="'+visible.length+'">0</span></b><span>Pacotes de lavagem</span></div>'
       +'<div class="hero-stat"><b><span class="pre">R$</span><span data-count="'+minPrice+'">0</span></b><span>A partir de</span></div>'
