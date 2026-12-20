@@ -797,21 +797,26 @@ body.fx-off .hero-slide.on img{animation:none}
 @media(max-width:640px){
   #screen-public{overflow-x:hidden}
   #screen-public .hero{margin-top:0}
-  #screen-public .hero-slide img{object-position:center 32%;transform:scale(1.02)}
-  #screen-public .hero-slide.on img{animation:kenburns-mobile 5.2s ease-out forwards}
-  @keyframes kenburns-mobile{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-.6%)}}
-  #screen-public .hero-shade{background:linear-gradient(to top,#02050d 2%,rgba(2,5,13,.62) 46%,rgba(2,5,13,.08) 78%),linear-gradient(115deg,rgba(46,123,255,.20),transparent 46%)}
-  #screen-public .hero-in{padding:4.6rem .85rem .8rem}
-  #screen-public .kicker{padding:.26rem .55rem;font-size:.68rem;gap:.35rem}
-  #screen-public .hero h1{font-size:clamp(1.38rem,6.4vw,1.65rem);line-height:1.08;margin-top:.45rem;max-width:19rem}
-  #screen-public .hero p.lead{font-size:.82rem;line-height:1.4;margin-top:.45rem;max-width:20rem}
-  #screen-public .hero-actions{gap:.45rem;margin-top:.75rem;flex-wrap:nowrap}
-  #screen-public .hero-actions .btn{flex:1 1 0;min-width:0;min-height:44px;padding:.5rem .45rem;font-size:.82rem;white-space:nowrap}
-  #screen-public .hero-stats{gap:.4rem;margin-top:.7rem;flex-wrap:nowrap}
-  #screen-public .hero-stat{flex:1 1 0;min-width:0;padding:.38rem .3rem}
-  #screen-public .hero-stat b{font-size:.98rem}
-  #screen-public .hero-stat b .pre{font-size:.7rem}
-  #screen-public .hero-stat>span{font-size:.54rem;letter-spacing:.06em;margin-top:.12rem}
+  #screen-public .hero-slide img{object-position:center 38%;transform:none;filter:saturate(1.08) contrast(1.04)}
+  #screen-public .hero-slide.on img{animation:none}
+  #screen-public .hero-glow{opacity:.35}
+  #screen-public .hero-sweep{display:none}
+  #screen-public .bubbles{opacity:.45}
+  #screen-public .hero-slide-cap{display:block;left:.55rem;right:auto;top:.5rem;bottom:auto;text-align:left;max-width:11.5rem;background:rgba(2,5,13,.42);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:.28rem .45rem;backdrop-filter:blur(4px)}
+  #screen-public .hero-slide-cap b{font-size:.72rem;line-height:1.15}
+  #screen-public .hero-slide-cap span{font-size:.62rem;line-height:1.25}
+  #screen-public .hero-shade{background:linear-gradient(to top,#02050d 0%,rgba(2,5,13,.48) 34%,rgba(2,5,13,.04) 62%,transparent 82%)}
+  #screen-public .hero-in{padding:3.15rem .75rem .65rem}
+  #screen-public .kicker{padding:.2rem .45rem;font-size:.6rem;gap:.3rem}
+  #screen-public .hero h1{font-size:clamp(1.16rem,5.4vw,1.38rem);line-height:1.06;margin-top:.35rem;max-width:17rem}
+  #screen-public .hero p.lead{font-size:.76rem;line-height:1.32;margin-top:.35rem;max-width:18rem}
+  #screen-public .hero-actions{gap:.4rem;margin-top:.6rem;flex-wrap:nowrap}
+  #screen-public .hero-actions .btn{flex:1 1 0;min-width:0;min-height:40px;padding:.42rem .35rem;font-size:.76rem;white-space:nowrap}
+  #screen-public .hero-stats{gap:.35rem;margin-top:.55rem;flex-wrap:nowrap}
+  #screen-public .hero-stat{flex:1 1 0;min-width:0;padding:.3rem .25rem}
+  #screen-public .hero-stat b{font-size:.86rem}
+  #screen-public .hero-stat b .pre{font-size:.62rem}
+  #screen-public .hero-stat>span{font-size:.5rem;letter-spacing:.05em;margin-top:.08rem}
   #screen-public .hero-dots{right:.7rem;bottom:.55rem;gap:.3rem}
   #screen-public .hero-dots button{width:1.05rem;height:.24rem}
   #screen-public .hero-dots button.on{width:1.5rem}
@@ -842,10 +847,10 @@ body.fx-off .hero-slide.on img{animation:none}
   #screen-public .skeleton{height:11rem}
 }
 @media(max-width:400px){
-  #screen-public .hero-in{padding-top:4.1rem}
-  #screen-public .hero h1{font-size:1.32rem}
-  #screen-public .hero-actions .btn{font-size:.76rem;padding:.5rem .3rem}
-  #screen-public .hero-stat b{font-size:.9rem}
+  #screen-public .hero-in{padding-top:2.85rem}
+  #screen-public .hero h1{font-size:1.12rem}
+  #screen-public .hero-actions .btn{font-size:.71rem;padding:.4rem .25rem;min-height:40px}
+  #screen-public .hero-stat b{font-size:.8rem}
 }
 </style>
 </head>
