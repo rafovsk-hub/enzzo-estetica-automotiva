@@ -6,3 +6,4 @@ README.md
 supabase-schema.sql
 *.paths
 *.sql
+worker.js

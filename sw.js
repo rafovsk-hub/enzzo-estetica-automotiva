@@ -1,5 +1,5 @@
 /* Enzzo PWA — service worker único (cliente + admin) */
-var CACHE = "enzzo-v2";
+var CACHE = "enzzo-v3";
 var SHELL = [
   "/",
   "/admin",
@@ -7,7 +7,15 @@ var SHELL = [
   "/manifest-cliente.webmanifest",
   "/manifest-admin.webmanifest",
   "/icons/icon.svg",
-  "/icons/icon-admin.svg"
+  "/icons/icon-admin.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-192.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/icon-admin-192.png",
+  "/icons/icon-admin-512.png",
+  "/icons/icon-admin-maskable-192.png",
+  "/icons/icon-admin-maskable-512.png"
 ];
 
 self.addEventListener("install", function (e) {

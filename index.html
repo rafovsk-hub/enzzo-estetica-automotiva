@@ -11,12 +11,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" id="pwa-apple-title" content="Enzzo" />
-<link rel="apple-touch-icon" id="pwa-apple-icon" href="/icons/icon.svg" />
+<link rel="apple-touch-icon" id="pwa-apple-icon" href="/icons/icon-192.png" />
 <script>
 (function(){var admin=/^\/admin\/?$/.test(location.pathname);
  if(admin){document.getElementById("pwa-manifest").href="/manifest-admin.webmanifest";
   document.getElementById("pwa-icon").href="/icons/icon-admin.svg";
-  document.getElementById("pwa-apple-icon").href="/icons/icon-admin.svg";
+  document.getElementById("pwa-apple-icon").href="/icons/icon-admin-192.png";
   document.getElementById("pwa-theme").content="#0a0f1e";
   document.getElementById("pwa-apple-title").content="Enzzo Admin";
   document.title="Enzzo Admin — Painel";}
@@ -3020,12 +3020,13 @@ function isStandalone(){ return window.matchMedia("(display-mode: standalone)").
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 function bindInstallButtons(){
   $all("[data-install]").forEach(function(b){
-    var show=!isStandalone() && (!!deferredInstall || isIOS());
+    var show=!isStandalone();
     b.classList.toggle("show",show);
     if(b._installBound) return; b._installBound=true;
     b.addEventListener("click",function(){
       if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall=null; bindInstallButtons(); }); }
       else if(isIOS()) toast("No iPhone/iPad: toque em Compartilhar e depois em \u201cAdicionar à Tela de Início\u201d.");
+      else toast("No Chrome Android: toque no menu \u22ee (três pontinhos) e depois em \u201cInstalar aplicativo\u201d ou \u201cAdicionar à tela inicial\u201d.");
     });
   });
 }
