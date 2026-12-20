@@ -678,6 +678,47 @@ input[type="file"].field{padding:.55rem .75rem}
 @keyframes pkg-fade{from{opacity:0}to{opacity:1}}
 @media(min-width:640px){.pkg-modal-back{align-items:center;padding:1rem}.pkg-modal{border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.pkg-modal,.pkg-modal-back{animation:none}}
+
+/* ===== Aparência personalizável do front do cliente (escopada) ===== */
+#screen-public,.ap-preview{
+  --accent:var(--pub-accent,#2e7bff); --azure:var(--pub-azure,#35a2ff);
+  --surface:var(--pub-card,#060f24); --text:var(--pub-text,#f7faff); --dim:var(--pub-dim,#a9bede);
+  --green:var(--pub-whats,#25c964); --greenbg:var(--pub-whats,#128c4a);
+  --radius:var(--pub-radius,6px);
+  font-family:var(--pub-font-text,"Archivo",system-ui,sans-serif);
+  font-size:calc(1rem * var(--pub-text-scale,1));
+  color:var(--text);
+}
+#screen-public{background:var(--pub-bg,#02050d)}
+#screen-public .anton,.ap-preview .anton{font-family:var(--pub-font-title,"Anton","Archivo",sans-serif)}
+#screen-public .hero h1{font-size:calc(clamp(1.72rem,8.2vw,2.1rem) * var(--pub-title-scale,1))}
+@media(min-width:900px){#screen-public .hero h1{font-size:calc(3.6rem * var(--pub-title-scale,1))}}
+#screen-public .sec-head h2{font-size:calc(1.5rem * var(--pub-title-scale,1))}
+#screen-public .pkg h3{font-size:calc(1.1rem * var(--pub-title-scale,1))}
+#screen-public .price{font-size:calc(1.35rem * var(--pub-price-scale,1))}
+#screen-public.density-compact .pkg-body{padding:.65rem}
+#screen-public.density-compact .pkg-grid{gap:.5rem}
+#screen-public.density-compact section{margin-top:1.1rem!important}
+body.fx-off #screen-public .bubbles,body.fx-off #screen-public .hero-glow,body.fx-off #screen-public .hero-sweep::after{display:none}
+body.fx-off #screen-public .marquee-track,body.fx-off #screen-public .reveal{animation:none;transition:none;opacity:1;transform:none}
+body.fx-light #screen-public .bubbles{opacity:.35}
+body.fx-light #screen-public .hero-glow{opacity:.45}
+/* Menu Aparência */
+.ap-grid{display:grid;gap:1rem}
+@media(min-width:1024px){.ap-grid{grid-template-columns:1.15fr .85fr;align-items:start}}
+.ap-preview{position:sticky;top:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--pub-bg,#02050d);padding:1rem;overflow:hidden}
+.ap-prev-hero{border:1px solid var(--border);border-radius:var(--radius);padding:1rem;background:linear-gradient(135deg,var(--pub-card,#060f24),transparent);position:relative;overflow:hidden}
+.ap-prev-hero h3{font-size:calc(1.6rem * var(--pub-title-scale,1));margin:.2rem 0}
+.ap-prev-hero h3 span{color:var(--azure)}
+.ap-prev-card{margin-top:.75rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:.85rem}
+.ap-prev-price{font-size:calc(1.35rem * var(--pub-price-scale,1));color:var(--azure)}
+.ap-color-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ap-color-row input[type=color]{width:52px;height:38px;border:1px solid var(--border);border-radius:6px;background:var(--field);padding:2px;cursor:pointer}
+.ap-color-row input[type=text]{width:96px}
+.ap-range-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem 0}
+.ap-range-row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.ap-val{font-weight:800;color:var(--azure);font-size:.85rem}
+.ap-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 </style>
 </head>
 <body>
@@ -733,6 +774,9 @@ var state = {
   profile: null,
   biz: {name:"Enzzo Estética Automotiva", whats:"(14) 99709-6063", hours:"", address:""},
   gatewayCfg: {},
+  appearance: null,
+  apDraft: null,
+  apSaved: null,
   finCatIds: {},
   dbError: "",
   loading: true
@@ -763,17 +807,17 @@ var GATEWAYS = [
 var ADMIN_TABS = [
   { id:"inicio", label:"Início" }, { id:"lavagens", label:"Lavagens" },
   { id:"pacotes", label:"Pacotes" }, { id:"financeiro", label:"Financeiro" }, { id:"relatorios", label:"Relatórios" },
-  { id:"pagamentos", label:"Pagamentos" }, { id:"ajustes", label:"Ajustes" }
+  { id:"pagamentos", label:"Pagamentos" }, { id:"aparencia", label:"Aparência" }, { id:"ajustes", label:"Ajustes" }
 ];
 /* Mobile: 4 atalhos grandes na barra inferior + folha "Mais" com o restante */
 var BOTTOM_TABS = ["inicio","lavagens","pacotes","financeiro"];
-var MORE_TABS = ["relatorios","pagamentos","ajustes"];
+var MORE_TABS = ["relatorios","pagamentos","aparencia","ajustes"];
 var moreOpen = false;
 /* Áreas controláveis por permissão (Início é sempre liberado) */
 var PERM_AREAS = [
   { id:"lavagens", label:"Lavagens" }, { id:"pacotes", label:"Pacotes" },
   { id:"financeiro", label:"Financeiro" }, { id:"relatorios", label:"Relatórios" },
-  { id:"pagamentos", label:"Pagamentos" }, { id:"ajustes", label:"Ajustes" }
+  { id:"pagamentos", label:"Pagamentos" }, { id:"aparencia", label:"Aparência" }, { id:"ajustes", label:"Ajustes" }
 ];
 var editingPermsId = null;
 
@@ -808,7 +852,7 @@ function hasAreaPerm(tabId,roleKey,permissions){
   var hasKeys=PERM_AREAS.some(function(a){ return a.id in perms; });
   if(hasKeys && tabId in perms) return !!perms[tabId];
   /* Sem permissões definidas (ou área não definida): padrão atual */
-  return tabId!=="pagamentos" && tabId!=="ajustes";
+  return tabId!=="pagamentos" && tabId!=="ajustes" && tabId!=="aparencia";
 }
 function canSeeTab(tabId){
   if(!state.profile) return tabId==="inicio";
@@ -818,7 +862,7 @@ function permSummary(u){
   if(u.roleKey==="admin") return "Permissões: todas as áreas";
   var perms=permsOf(u);
   var hasKeys=PERM_AREAS.some(function(a){ return a.id in perms; });
-  if(!hasKeys) return "Permissões: padrão (tudo, menos Pagamentos e Ajustes)";
+  if(!hasKeys) return "Permissões: padrão (tudo, menos Pagamentos, Aparência e Ajustes)";
   var allowed=PERM_AREAS.filter(function(a){ return hasAreaPerm(a.id,u.roleKey,perms); })
     .map(function(a){ return a.label; });
   return "Permissões: Início"+(allowed.length?", "+allowed.join(", "):" (só o Início)");
@@ -933,9 +977,9 @@ function applyBiz(rows){
 function loadPublic(){
   return Promise.all([
     sbFetch("/rest/v1/packages?select=*&active=eq.true&order=sort_order.asc,created_at.asc"),
-    sbFetch("/rest/v1/settings?select=*&key=eq.biz").catch(function(){return [];})
+    sbFetch("/rest/v1/settings?select=*&key=in.(biz,appearance)").catch(function(){return [];})
   ]).then(function(res){
-    applyBiz(res[1]);
+    applyBiz(res[1]); applyAppearanceFromRows(res[1]);
     state.loading=false;
     state.dbError="";
     if(res[0]&&res[0].length) state.packages=res[0].map(mapPkg);
@@ -969,7 +1013,7 @@ function loadAdminData(){
       state.finCats[c.kind].push(c.name);
       state.finCatIds[c.kind+"|"+c.name.toLowerCase()]=c.id;
     });
-    applyBiz(res[4]);
+    applyBiz(res[4]); applyAppearanceFromRows(res[4]);
     state.gatewayCfg={};
     (res[4]||[]).forEach(function(r){
       if(r.key.indexOf("gateway_")===0) state.gatewayCfg[r.key.slice(8)]=r.value||{};
@@ -1083,6 +1127,7 @@ function showScreen(name){
   moreOpen=false;
   document.body.style.overflow="";
   state.screen=name;
+  document.body.style.background = name==="public" ? ((state.appearance&&state.appearance.bg)||"") : "";
   ["public","login","admin"].forEach(function(s){ $("#screen-"+s).hidden = s!==name; });
   $("#brandwrap").hidden = name==="login";
   $all("[data-screen-btn]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-screen-btn")===name ? "true":"false"); });
@@ -1418,6 +1463,7 @@ function renderAdmin(){
   else if(state.adminTab==="financeiro") body=viewFinance();
   else if(state.adminTab==="relatorios") body=viewReports();
   else if(state.adminTab==="pagamentos") body=viewGateways();
+  else if(state.adminTab==="aparencia") body=viewAppearance();
   else body=viewSettings();
   $("#screen-admin").innerHTML =
     '<div class="admin-head"><div><h1 class="anton">Olá, '+esc((state.profile&&state.profile.nome)||"Enzzo")+'</h1>'
@@ -1430,7 +1476,9 @@ function renderAdmin(){
     + sheet;
   document.body.style.overflow = moreOpen ? "hidden" : "";
   $all("[data-tab]").forEach(function(b){
-    b.addEventListener("click",function(){ moreOpen=false; state.adminTab=b.getAttribute("data-tab"); if(state.adminTab==="relatorios") state.repOpen=null; renderAdmin(); window.scrollTo(0,0); });
+    b.addEventListener("click",function(){ moreOpen=false;
+      if(state.adminTab==="aparencia"&&b.getAttribute("data-tab")!=="aparencia"&&state.apSaved) applyAppearance(state.apSaved);
+      state.adminTab=b.getAttribute("data-tab"); if(state.adminTab==="relatorios") state.repOpen=null; renderAdmin(); window.scrollTo(0,0); });
   });
   var moreBtn=$("[data-more-open]");
   if(moreBtn) moreBtn.addEventListener("click",function(){
@@ -1465,6 +1513,7 @@ function tabIcon(id){
     financeiro:'<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.3"/>',
     relatorios:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
     pagamentos:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',
+    aparencia:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor" stroke="none"/><path d="M12 21c4 0 9-2.5 9-7"/>',
     ajustes:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
     mais:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>'
   };
@@ -1912,6 +1961,159 @@ function viewGateways(){
     +'<div class="gw-grid">'+cards+'</div></section>';
 }
 
+
+/* ============ Aparência do front do cliente ============ */
+var AP_DEFAULTS = { accent:"#2e7bff", azure:"#35a2ff", bg:"#02050d", card:"#060f24",
+  text:"#f7faff", dim:"#a9bede", whats:"#25c964",
+  fontTitle:"Anton", fontText:"Archivo",
+  textScale:1, titleScale:1, priceScale:1, radius:6, density:"normal", effects:"forte" };
+var AP_FONTS = ["Anton","Archivo","Inter","Poppins","Montserrat","Bebas Neue","Oswald","Sora","Manrope"];
+var AP_COLORS = [ ["accent","Cor principal (acentos)"], ["azure","Cor secundária / brilho"],
+  ["bg","Fundo da página"], ["card","Fundo dos cards"], ["text","Texto principal"],
+  ["dim","Texto secundário"], ["whats","Botão WhatsApp"] ];
+function apNorm(v){
+  var out=Object.assign({},AP_DEFAULTS,(v&&typeof v==="object")?v:{});
+  AP_COLORS.forEach(function(c){ if(!/^#[0-9a-fA-F]{6}$/.test(out[c[0]]||"")) out[c[0]]=AP_DEFAULTS[c[0]]; });
+  if(AP_FONTS.indexOf(out.fontTitle)===-1) out.fontTitle=AP_DEFAULTS.fontTitle;
+  if(AP_FONTS.indexOf(out.fontText)===-1) out.fontText=AP_DEFAULTS.fontText;
+  ["textScale","titleScale","priceScale"].forEach(function(k){
+    out[k]=Math.min(1.6,Math.max(.7,Number(out[k])||1)); });
+  out.radius=Math.min(28,Math.max(0,Number(out.radius)||0));
+  if(out.density!=="compacto") out.density="normal";
+  if(["desligado","leve","forte"].indexOf(out.effects)===-1) out.effects="forte";
+  return out;
+}
+function apLoadFonts(ap){
+  var fams=[];
+  [ap.fontTitle,ap.fontText].forEach(function(f){
+    if(f!=="Anton"&&f!=="Archivo"&&fams.indexOf(f)===-1) fams.push(f); });
+  var old=document.getElementById("ap-fonts");
+  if(!fams.length){ if(old) old.remove(); return; }
+  var href="https://fonts.googleapis.com/css2?"+fams.map(function(f){
+    return "family="+f.replace(/ /g,"+")+":wght@400;600;700;800"; }).join("&")+"&display=swap";
+  if(old){ if(old.href!==href) old.href=href; return; }
+  var l=document.createElement("link"); l.id="ap-fonts"; l.rel="stylesheet"; l.href=href;
+  document.head.appendChild(l);
+}
+function applyAppearance(ap){
+  ap=apNorm(ap); state.appearance=ap;
+  var r=document.documentElement.style;
+  r.setProperty("--pub-accent",ap.accent); r.setProperty("--pub-azure",ap.azure);
+  r.setProperty("--pub-bg",ap.bg); r.setProperty("--pub-card",ap.card);
+  r.setProperty("--pub-text",ap.text); r.setProperty("--pub-dim",ap.dim);
+  r.setProperty("--pub-whats",ap.whats);
+  r.setProperty("--pub-font-title",'"'+ap.fontTitle+'","Archivo",sans-serif');
+  r.setProperty("--pub-font-text",'"'+ap.fontText+'",system-ui,sans-serif');
+  r.setProperty("--pub-text-scale",ap.textScale);
+  r.setProperty("--pub-title-scale",ap.titleScale);
+  r.setProperty("--pub-price-scale",ap.priceScale);
+  r.setProperty("--pub-radius",ap.radius+"px");
+  document.body.classList.toggle("fx-off",ap.effects==="desligado");
+  document.body.classList.toggle("fx-light",ap.effects==="leve");
+  var pub=document.getElementById("screen-public");
+  if(pub) pub.classList.toggle("density-compact",ap.density==="compacto");
+  if(state.screen==="public") document.body.style.background=ap.bg;
+  apLoadFonts(ap);
+  return ap;
+}
+function applyAppearanceFromRows(rows){
+  var row=(rows||[]).filter(function(r){return r.key==="appearance";})[0];
+  if(row&&row.value){ state.apSaved=apNorm(row.value); applyAppearance(row.value); }
+}
+function viewAppearance(){
+  var ap=apNorm(state.apDraft||state.appearance);
+  state.apDraft=ap;
+  var colors=AP_COLORS.map(function(c){
+    return '<div class="ap-color-row"><label class="lbl" style="margin:0" for="ap-'+c[0]+'">'+c[1]+'</label>'
+      +'<span style="display:flex;gap:.45rem;align-items:center">'
+      +'<input type="text" class="field" id="ap-'+c[0]+'-hex" value="'+ap[c[0]]+'" maxlength="7" aria-label="'+c[1]+' (hex)" />'
+      +'<input type="color" id="ap-'+c[0]+'" value="'+ap[c[0]]+'" aria-label="'+c[1]+'" /></span></div>';
+  }).join("");
+  function fontOpts(sel){ return AP_FONTS.map(function(f){
+    return '<option'+(f===sel?" selected":"")+' value="'+f+'">'+f+'</option>'; }).join(""); }
+  function range(id,label,min,max,step,val,fmt){
+    return '<div class="ap-range-row"><label class="lbl" style="margin:0" for="ap-'+id+'">'+label+'</label>'
+      +'<span class="ap-val" id="ap-'+id+'-val">'+fmt+'</span>'
+      +'<input type="range" id="ap-'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" /></div>';
+  }
+  var pct=function(v){ return Math.round(v*100)+"%"; };
+  return '<section style="margin-top:.75rem">'
+    +secHead("Aparência","Personalize cores, fontes e tamanhos da página do cliente. A prévia muda na hora; Salvar publica para todo mundo.",false)
+    +'<div class="ap-grid"><div class="card">'
+    +'<h3 class="anton" style="font-size:1.15rem;margin-bottom:.5rem">Cores</h3>'+colors
+    +'<h3 class="anton" style="font-size:1.15rem;margin:1.2rem 0 .5rem">Fontes</h3>'
+    +'<div class="form-grid"><div><label class="lbl" for="ap-fontTitle">Fonte dos títulos</label>'
+    +'<select id="ap-fontTitle" class="field">'+fontOpts(ap.fontTitle)+'</select></div>'
+    +'<div><label class="lbl" for="ap-fontText">Fonte do texto</label>'
+    +'<select id="ap-fontText" class="field">'+fontOpts(ap.fontText)+'</select></div></div>'
+    +'<h3 class="anton" style="font-size:1.15rem;margin:1.2rem 0 .5rem">Tamanhos e forma</h3>'
+    +range("textScale","Tamanho do texto",.8,1.3,.05,ap.textScale,pct(ap.textScale))
+    +range("titleScale","Tamanho dos títulos",.8,1.4,.05,ap.titleScale,pct(ap.titleScale))
+    +range("priceScale","Tamanho dos preços",.8,1.5,.05,ap.priceScale,pct(ap.priceScale))
+    +range("radius","Arredondamento dos cards",0,28,1,ap.radius,ap.radius+"px")
+    +'<div class="form-grid" style="margin-top:.6rem"><div><label class="lbl" for="ap-density">Espaçamento</label>'
+    +'<select id="ap-density" class="field"><option value="normal"'+(ap.density==="normal"?" selected":"")+'>Normal</option>'
+    +'<option value="compacto"'+(ap.density==="compacto"?" selected":"")+'>Compacto</option></select></div>'
+    +'<div><label class="lbl" for="ap-effects">Efeitos (bolhas e brilhos)</label>'
+    +'<select id="ap-effects" class="field">'
+    +'<option value="forte"'+(ap.effects==="forte"?" selected":"")+'>Forte</option>'
+    +'<option value="leve"'+(ap.effects==="leve"?" selected":"")+'>Leve</option>'
+    +'<option value="desligado"'+(ap.effects==="desligado"?" selected":"")+'>Desligado</option></select></div></div>'
+    +'<div class="notice" id="ap-notice" role="status"></div>'
+    +'<div class="ap-actions"><button type="button" class="btn btn-primary clip" id="ap-save">Salvar e publicar</button>'
+    +'<button type="button" class="btn btn-outline" id="ap-reset">Restaurar padrão</button></div>'
+    +'</div>'
+    +'<div class="ap-preview" id="ap-preview" aria-label="Prévia da página do cliente">'
+    +'<p class="small-note" style="margin:0 0 .6rem">Prévia ao vivo</p>'
+    +'<div class="ap-prev-hero"><span class="badge" style="color:var(--azure);background:rgba(53,162,255,.14)">Lavagem e estética</span>'
+    +'<h3 class="anton">Seu carro <span>brilhando</span> de novo</h3>'
+    +'<p style="color:var(--dim);margin:.3rem 0 .8rem">Texto de exemplo da página do cliente, com a fonte e o tamanho escolhidos.</p>'
+    +'<span class="btn btn-whats" style="display:inline-flex;padding:.6rem 1rem;border-radius:var(--radius);font-weight:800">Chamar no WhatsApp</span></div>'
+    +'<div class="ap-prev-card"><strong class="anton" style="font-size:calc(1.1rem * var(--pub-title-scale,1))">Interior e Exterior</strong>'
+    +'<p style="color:var(--dim);margin:.3rem 0">Aspiração, painel, vidros, espuma e secagem.</p>'
+    +'<span class="ap-prev-price anton">R$ 50,00</span></div>'
+    +'</div></div></section>';
+}
+function bindAppearance(){
+  if(state.adminTab!=="aparencia") return;
+  function draft(){ state.apDraft=apNorm(state.apDraft||state.appearance); return state.apDraft; }
+  function preview(){ applyAppearance(draft()); }
+  AP_COLORS.forEach(function(c){
+    var picker=document.getElementById("ap-"+c[0]), hex=document.getElementById("ap-"+c[0]+"-hex");
+    if(picker) picker.addEventListener("input",function(){
+      draft()[c[0]]=picker.value; if(hex) hex.value=picker.value; preview(); });
+    if(hex) hex.addEventListener("input",function(){
+      var v=hex.value.trim(); if(v[0]!=="#") v="#"+v;
+      if(/^#[0-9a-fA-F]{6}$/.test(v)){ draft()[c[0]]=v; if(picker) picker.value=v; preview(); } });
+  });
+  ["fontTitle","fontText","density","effects"].forEach(function(k){
+    var el=document.getElementById("ap-"+k);
+    if(el) el.addEventListener("change",function(){ draft()[k]=el.value; preview(); });
+  });
+  ["textScale","titleScale","priceScale","radius"].forEach(function(k){
+    var el=document.getElementById("ap-"+k), val=document.getElementById("ap-"+k+"-val");
+    if(el) el.addEventListener("input",function(){
+      draft()[k]=Number(el.value);
+      if(val) val.textContent=(k==="radius")?(el.value+"px"):(Math.round(el.value*100)+"%");
+      preview(); });
+  });
+  var save=document.getElementById("ap-save");
+  if(save) save.addEventListener("click",function(){
+    save.disabled=true; save.textContent="Salvando…";
+    sbFetch("/rest/v1/settings",{method:"POST",prefer:"resolution=merge-duplicates,return=minimal",
+      body:{key:"appearance",value:draft()}})
+    .then(function(){ state.apSaved=Object.assign({},draft()); applyAppearance(draft()); toast("Aparência publicada na página do cliente.");
+      save.disabled=false; save.textContent="Salvar e publicar"; })
+    .catch(function(err){ toast(sbErrorMsg(err));
+      save.disabled=false; save.textContent="Salvar e publicar"; });
+  });
+  var reset=document.getElementById("ap-reset");
+  if(reset) reset.addEventListener("click",function(){
+    state.apDraft=Object.assign({},AP_DEFAULTS); applyAppearance(state.apDraft); renderAdmin();
+    toast("Padrão restaurado na prévia. Clique em Salvar e publicar para valer no site.");
+  });
+}
+
 function viewSettings(){
   var meId=state.profile?state.profile.id:null;
   var users=state.users.filter(function(u){
@@ -1991,6 +2193,7 @@ function parseAmount(text){
   return isFinite(v)?v:NaN;
 }
 function bindAdmin(){
+  bindAppearance();
   $all("[data-goto-bookings]").forEach(function(b){
     b.addEventListener("click",function(){
       state.bookingFilter=b.getAttribute("data-goto-bookings"); state.adminTab="lavagens"; renderAdmin(); window.scrollTo(0,0);
