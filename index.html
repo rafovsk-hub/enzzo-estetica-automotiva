@@ -670,6 +670,9 @@ input[type="file"].field{padding:.55rem .75rem}
 .pkg-msg small{display:block;color:#86efac;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.35rem}
 .pkg-modal-actions{display:grid;gap:.55rem;margin-top:1rem}
 .pkg-modal-actions .btn{width:100%;justify-content:center;text-align:center}
+.pkg-wa{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;background:#25d366;color:#fff;flex:none;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+.pkg-wa svg{width:1.15rem;height:1.15rem}
+.btn-whats svg{width:1.2rem;height:1.2rem;flex:none}
 .pkg-close{position:absolute;top:.6rem;right:.6rem;z-index:2;width:2.3rem;height:2.3rem;border-radius:6px;border:1px solid var(--border);background:rgba(2,5,13,.82);color:#fff;font-size:1.05rem;cursor:pointer}
 @keyframes pkg-up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes pkg-fade{from{opacity:0}to{opacity:1}}
@@ -1184,20 +1187,13 @@ function openPkgModal(p){
     +(p.description?'<p class="desc">'+esc(p.description)+'</p>':"")
     +'<div class="pkg-msg"><small>Mensagem que vai no WhatsApp</small>'+esc(msg)+'</div>'
     +'<div class="pkg-modal-actions">'
-    +'<a class="btn btn-whats clip" href="https://wa.me/'+bizWhatsDigits()+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noreferrer">Chamar no WhatsApp</a>'
-    +'<button type="button" class="btn btn-primary clip" data-pkg-book>Pedir horário aqui</button>'
+    +'<a class="btn btn-whats clip" href="https://wa.me/'+bizWhatsDigits()+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>Chamar no WhatsApp</a>'
     +'</div></div></section>';
   document.body.appendChild(back);
   document.body.style.overflow="hidden";
   document.addEventListener("keydown",pkgModalEsc);
   back.addEventListener("click",function(ev){ if(ev.target===back) closePkgModal(); });
   $("[data-pkg-close]",back).addEventListener("click",closePkgModal);
-  $("[data-pkg-book]",back).addEventListener("click",function(){
-    closePkgModal();
-    var form=$("#booking-form");
-    if(form){ form.scrollIntoView({behavior:"smooth",block:"start"});
-      var first=$("#pub-name"); if(first) setTimeout(function(){ first.focus({preventScroll:true}); },450); }
-  });
   var wa=$(".btn-whats",back); if(wa) wa.focus();
 }
 
@@ -1212,7 +1208,7 @@ function renderPublic(){
       +(sel?'<span class="chosen">Escolhido</span>':"")
       +'</div><p class="desc">'+esc(p.description)+'</p>'
       +'<div class="pkg-foot"><span class="price anton"><small>R$</small>'+priceShort(p.price)+'</span>'
-      +'<span class="dur">tempo a confirmar</span></div></div></button>';
+      +'<span class="dur">tempo a confirmar</span><span class="pkg-wa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></span></div></div></button>';
   }).join("");
   var minPrice = visible.length?Math.min.apply(null,visible.map(function(p){return p.price;})):0;
   var bubbles = "";
