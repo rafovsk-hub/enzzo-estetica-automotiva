@@ -69,3 +69,4 @@ Mercado Pago, Asaas e Efí estão **pré-integrados**: a configuração salva em
 ser conectada no servidor, numa próxima etapa. Hoje o cliente paga na
 retirada (Pix, cartão ou dinheiro) e o painel lança no financeiro.
 
+
