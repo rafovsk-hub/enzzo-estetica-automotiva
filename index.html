@@ -777,14 +777,14 @@ body.fx-light #screen-public .hero-glow{opacity:.45}
 .hero-slide-cap{position:absolute;right:1rem;bottom:3.2rem;z-index:3;text-align:right;max-width:16rem;pointer-events:none}
 .hero-slide-cap b{display:block;font-size:1rem;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 .hero-slide-cap span{display:block;font-size:.8rem;color:#dbe7ff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
-.hero-dots{position:absolute;right:1rem;bottom:.85rem;z-index:4;display:flex;gap:.4rem}
+.hero-dots{display:none!important}
 .hero-dots button{width:1.7rem;height:.32rem;border:0;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer;padding:0;transition:background .3s,width .3s}
 .hero-dots button.on{background:var(--azure);width:2.4rem}
 .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:2rem;height:2rem;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(2,5,13,.45);color:#fff;font-size:1.3rem;cursor:pointer;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
 .hero-arrow:hover{background:rgba(46,123,255,.55)}
 .hero-prev{left:.55rem}.hero-next{right:.55rem}
 @media(min-width:900px){.hero-in{padding-left:3.4rem;padding-right:3.4rem}}
-@media(min-width:900px){.hero-arrow{display:flex}}
+@media(min-width:900px){.hero-arrow{display:none!important}}
 @media(max-width:640px){.hero-slide-cap{display:none}}
 body.fx-off .hero-slide.on img{animation:none}
 @media(prefers-reduced-motion:reduce){.hero-slide{transition:none}.hero-slide.on img{animation:none}}
