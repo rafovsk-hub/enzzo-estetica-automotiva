@@ -1,6 +1,12 @@
 # Enzzo Estética Automotiva — Worker só com arquivos estáticos (sem código de Worker)
 name = "enzzo-estetica-automotiva"
 compatibility_date = "2026-12-20"
+workers_dev = true
+
+routes = [
+  { pattern = "enzzoesteticaautomotiva.com.br", custom_domain = true },
+  { pattern = "www.enzzoesteticaautomotiva.com.br", custom_domain = true },
+]
 
 [assets]
 directory = "."
