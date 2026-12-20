@@ -5,3 +5,4 @@ wrangler.toml
 README.md
 supabase-schema.sql
 *.paths
+*.sql

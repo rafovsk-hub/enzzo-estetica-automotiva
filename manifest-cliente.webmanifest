@@ -1,0 +1,26 @@
+{
+  "background_color": "#02050d",
+  "description": "Lavagem e estética automotiva — pacotes, preços e pedido de horário.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Enzzo Estética Automotiva",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "Enzzo",
+  "start_url": "/",
+  "theme_color": "#02050d"
+}

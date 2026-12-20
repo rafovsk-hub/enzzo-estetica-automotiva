@@ -1,0 +1,26 @@
+{
+  "background_color": "#0a0f1e",
+  "description": "Painel do dono da Enzzo Estética Automotiva.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icons/icon-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Enzzo Admin",
+  "orientation": "portrait",
+  "scope": "/admin",
+  "short_name": "Enzzo Admin",
+  "start_url": "/admin",
+  "theme_color": "#0a0f1e"
+}

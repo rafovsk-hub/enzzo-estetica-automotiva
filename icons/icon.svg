@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Enzzo Estética Automotiva">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1a33"/>
+      <stop offset="0.55" stop-color="#050b18"/>
+      <stop offset="1" stop-color="#02050d"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.55" stop-color="#1d8fe8"/>
+      <stop offset="1" stop-color="#0b5fc4"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9f3ff"/>
+      <stop offset="1" stop-color="#7cc9f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect x="10" y="10" width="492" height="492" rx="96" fill="none" stroke="#1e4f86" stroke-opacity="0.55" stroke-width="3"/>
+  <!-- espuma -->
+  <g fill="#eaf7ff">
+    <circle cx="150" cy="176" r="34"/>
+    <circle cx="196" cy="148" r="42"/>
+    <circle cx="252" cy="140" r="48"/>
+    <circle cx="310" cy="150" r="40"/>
+    <circle cx="356" cy="178" r="30"/>
+    <circle cx="116" cy="140" r="16" fill-opacity="0.85"/>
+    <circle cx="402" cy="138" r="18" fill-opacity="0.85"/>
+    <circle cx="430" cy="196" r="12" fill-opacity="0.7"/>
+    <circle cx="84" cy="200" r="12" fill-opacity="0.7"/>
+  </g>
+  <g fill="#bfe6ff" fill-opacity="0.9">
+    <circle cx="228" cy="128" r="10"/>
+    <circle cx="288" cy="122" r="8"/>
+    <circle cx="168" cy="132" r="8"/>
+    <circle cx="338" cy="130" r="9"/>
+  </g>
+  <!-- carro -->
+  <path fill="url(#car)" d="M64 330c0-22 14-36 40-44l52-14c16-34 44-52 88-52h34c40 0 66 18 88 48l46 16c24 8 36 22 36 42v18c0 12-10 22-22 22h-22a56 56 0 0 0-110 0H206a56 56 0 0 0-110 0H86c-12 0-22-10-22-22v-14z"/>
+  <path fill="url(#glass)" d="M176 272c14-26 36-38 70-38h8v38h-78zm94 0v-38h10c30 0 50 13 66 38h-76z"/>
+  <path fill="#ffffff" fill-opacity="0.28" d="M76 318c60-12 120-18 180-18s120 6 180 18c-60 8-120 12-180 12s-120-4-180-12z"/>
+  <circle cx="151" cy="366" r="42" fill="#0a1424"/>
+  <circle cx="151" cy="366" r="24" fill="#12325c"/>
+  <circle cx="151" cy="366" r="10" fill="#9fd8ff"/>
+  <circle cx="349" cy="366" r="42" fill="#0a1424"/>
+  <circle cx="349" cy="366" r="24" fill="#12325c"/>
+  <circle cx="349" cy="366" r="10" fill="#9fd8ff"/>
+  <rect x="408" y="300" width="34" height="14" rx="7" fill="#ffe9a8"/>
+  <rect x="68" y="300" width="26" height="14" rx="7" fill="#ff8fa0"/>
+  <!-- brilho -->
+  <path fill="#ffffff" d="M392 84l7 20 20 7-20 7-7 20-7-20-20-7 20-7z"/>
+  <path fill="#cfeeff" d="M104 92l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+  <rect x="96" y="424" width="320" height="10" rx="5" fill="#1d8fe8" fill-opacity="0.55"/>
+</svg>
