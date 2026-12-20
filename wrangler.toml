@@ -4,8 +4,8 @@ compatibility_date = "2026-12-20"
 workers_dev = false
 
 routes = [
-  { pattern = "enzzoesteticaautomotiva.com.br", custom_domain = true },
-  { pattern = "www.enzzoesteticaautomotiva.com.br", custom_domain = true },
+  { pattern = "enzzoesteticaautomotiva.com.br", custom_domain = true, zone_name = "enzzoesteticaautomotiva.com.br" },
+  { pattern = "www.enzzoesteticaautomotiva.com.br", custom_domain = true, zone_name = "enzzoesteticaautomotiva.com.br" },
 ]
 
 [assets]
